@@ -66,6 +66,11 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 - Track: practice
 - Sources: https://github.com/github/awesome-copilot/tree/main/instructions/use-cliche-data-in-docs.instructions.md
 
+### R-20261204-2 · 2026-12-04 · Practice: awesome-copilot update-docs-on-code-change instructions, nothing to adopt
+- Summary: github/awesome-copilot `instructions/update-docs-on-code-change.instructions.md` (MIT) is prompt text with toggles telling the agent to update README, API docs and changelogs when code changes. No script, no measured gain. Measured on everlast and everkeep master since 2026-10-01: 32 commits touched code, 4 touched no doc file (CHANGELOG, README, SKILL, RESEARCH, ai-docs); all 4 were header comments or a two-line internal fix that needed no doc. The repos already pair code with CHANGELOG and version bumps by AGENTS.md rule, so a doc-on-change check would flag nothing real. Revisit if a later sample shows user-visible flags or subcommands landing without README or SKILL changes.
+- Track: practice
+- Sources: https://github.com/github/awesome-copilot/tree/main/instructions/update-docs-on-code-change.instructions.md
+
 ### R-20261204-1 · 2026-12-04 · Practice: awesome-copilot where-was-i rebuilds resume context from git; adopted as `where`
 - Summary: github/awesome-copilot `extensions/where-was-i` (MIT, a Copilot CLI extension) gathers branch, base ref (origin/HEAD, else common defaults), merge base, branch commits, recent log, porcelain status, diff stats and ahead/behind, then sends a resume prompt. everlast-resume read only HANDOFF.md and the doc set, never the code's git state. Measured on 196 local repos and worktrees: 64 had commits ahead of their base or uncommitted files, and in 42 of those HANDOFF.md was missing or did not name the branch, so the work in progress was recorded only in git. Adopted the read-only gather as `everlast.py where` with a HANDOFF-names-branch check; the canvas UI, diff viewer and auto-prompt were left out.
 - Track: practice
