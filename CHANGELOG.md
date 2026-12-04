@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-1 · 2026-12-04 · Plugin 0.8.2: `where` shows the code's state for a resume
+- because: R-20261204-1
+- files: scripts/everlast.py (where_state, cmd_where, parser), scripts/test_everlast.py (check_where), skills/everlast-resume/SKILL.md (Step 2 item 4), .claude-plugin/plugin.json
+Read-only `everlast.py where <repo>` prints the branch, base ref, commits ahead and behind, uncommitted files, and whether HANDOFF.md names the branch; everlast-resume runs it before reading HANDOFF when work continues.
+
 ### C-20261203-1 · 2026-12-03 · Research note: memory-bank file set compared, nothing adopted
 - because: R-20261203-1
 - files: RESEARCH.md (Findings)

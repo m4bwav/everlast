@@ -32,6 +32,8 @@ Commands
   lint     <repo> [--stale-days N] [--all]     budgets, headings, dead paths and links, stale, typed Related, stamps, privacy
   search   "<query>" [<repo>] [--private] [--user] [--all] [-n 5] [--json]   BM25 over title, aliases, tags, summary, body
   recheck  <entry> [<repo>] [--private | --user]   read-only: stale?, cited files changed in git since verified, Verified by
+  where    [<repo>] [-n 10]                    read-only: the code's state for a resume (branch, base, commits ahead,
+                                               uncommitted files) and whether HANDOFF.md names this branch
   verify   <entry> [<repo>] [--failed "what broke"] [--note N] [--private | --user]   record a recheck (verified, stale_after, log)
   maintain [<repo>] [--private | --user] [--apply]   report recheck-due, archive, duplicate, contradiction, lint items;
                                                --apply only archives done/abandoned/superseded entries and rewrites links
@@ -1379,6 +1381,67 @@ def git_changes_since(repo, path, since):
     if rc != 0:
         return None
     return [tuple(ln.split("\t", 2)) for ln in out.splitlines() if ln.count("\t") >= 2]
+
+
+def where_state(repo, n=10):
+    """The code's state a resumed task starts from, read from git alone: branch, base ref, merge base, commits on the
+    branch, ahead/behind the base, uncommitted files. Technique adapted from github/awesome-copilot
+    extensions/where-was-i (MIT): the base is origin/HEAD, else origin/main, origin/master, main, master."""
+    rc, top, _ = run(["git", "rev-parse", "--show-toplevel"], cwd=repo)
+    if rc != 0:
+        return None
+    st = {"top": top, "branch": None, "head": None, "base": None, "commits": [], "ahead": 0, "behind": 0, "dirty": []}
+    rc, b, _ = run(["git", "branch", "--show-current"], cwd=top)
+    st["branch"] = b or None
+    rc, h, _ = run(["git", "rev-parse", "--short", "--verify", "--quiet", "HEAD"], cwd=top)
+    st["head"] = h if rc == 0 and h else None
+    st["dirty"] = status_lines(top) or []
+    if not st["head"]:
+        return st  # unborn branch: nothing to compare
+    rc, sym, _ = run(["git", "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"], cwd=top)
+    for ref in ([sym] if rc == 0 and sym else []) + ["origin/main", "origin/master", "main", "master"]:
+        if ref == st["branch"]:
+            continue
+        if run(["git", "rev-parse", "--verify", "--quiet", ref + "^{commit}"], cwd=top)[0] == 0:
+            st["base"] = ref
+            break
+    if st["base"]:
+        rc, ab, _ = run(["git", "rev-list", "--left-right", "--count", f"{st['base']}...HEAD"], cwd=top)
+        if rc == 0 and len(ab.split()) == 2:
+            st["behind"], st["ahead"] = (int(x) for x in ab.split())
+        rc, log, _ = run(["git", "log", f"-{n}", "--format=%h %s", f"{st['base']}..HEAD"], cwd=top)
+        st["commits"] = log.splitlines() if rc == 0 and log else []
+    return st
+
+
+def cmd_where(a):
+    """Read-only: where the code stands, so a resumed task starts from git, not only from HANDOFF.md."""
+    st = where_state(a.repo, a.n)
+    if st is None:
+        fail(f"{a.repo} is not a git repository")
+    print(f"where {st['top']}")
+    if not st["head"]:
+        print(f"  branch {st['branch'] or '?'}: no commits yet; {len(st['dirty'])} uncommitted file(s)")
+        return
+    base = st["base"] or "none found"
+    print(f"  branch {st['branch'] or 'detached at ' + st['head']}; base {base}; ahead {st['ahead']}, behind {st['behind']}")
+    for c in st["commits"]:
+        print(f"    {c}")
+    if st["ahead"] > len(st["commits"]):
+        print(f"    ... {st['ahead'] - len(st['commits'])} more")
+    print(f"  {len(st['dirty'])} uncommitted file(s)" + (":" if st["dirty"] else ""))
+    for ln in st["dirty"][:a.n]:
+        print(f"    {ln}")
+    if len(st["dirty"]) > a.n:
+        print(f"    ... {len(st['dirty']) - a.n} more")
+    handoff = os.path.join(st["top"], "ai-docs", "HANDOFF.md")
+    has_work = st["ahead"] or st["dirty"]
+    if not os.path.exists(handoff):
+        print("  HANDOFF.md: none" + ("; this work is recorded nowhere but git" if has_work else ""))
+    elif has_work and st["branch"] and st["branch"] not in read(handoff):
+        print(f"  HANDOFF.md does not name branch {st['branch']}: it may describe other work; trust git for the code's state")
+    elif has_work:
+        print(f"  HANDOFF.md names branch {st['branch']}")
 
 
 def cmd_recheck(a):
@@ -3057,6 +3120,9 @@ def main():
             p.add_argument("--failed", metavar="WHAT_BROKE", help="the recheck failed: record what broke and mark the entry due now")
             p.add_argument("--note", help="what was re-run, or more detail"); p.add_argument("--allow-private", action="store_true")
         p.set_defaults(fn=fn)
+    p = sub.add_parser("where", help="read-only: branch, base, commits ahead, uncommitted files, and whether HANDOFF.md names the branch")
+    p.add_argument("repo", nargs="?", default="."); p.add_argument("-n", type=int, default=10, help="commits and files to list")
+    p.set_defaults(fn=cmd_where)
     p = sub.add_parser("maintain", help="report upkeep; --apply archives old done/abandoned/superseded entries and rewrites links")
     p.add_argument("repo", nargs="?", default="."); p.add_argument("--root", default="ai-docs")
     g = p.add_mutually_exclusive_group(); g.add_argument("--private", action="store_true"); g.add_argument("--user", action="store_true")
@@ -3104,7 +3170,7 @@ def main():
     global REPO_HINT
     repo = getattr(a, "repo", None)
     REPO_HINT = repo if isinstance(repo, str) and os.path.isdir(repo) else None
-    if a.cmd in ("search", "recheck", "entities", "maintain", "lint", "promote-scan") or (a.cmd == "hook" and a.action == "run"):
+    if a.cmd in ("search", "recheck", "where", "entities", "maintain", "lint", "promote-scan") or (a.cmd == "hook" and a.action == "run"):
         sys.stdout = NeutralizedOutput(sys.stdout)   # an agent reads this output: no hidden text or harness-like tags in it
     try:
         a.fn(a)

@@ -56,6 +56,11 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261204-1 · 2026-12-04 · Practice: awesome-copilot where-was-i rebuilds resume context from git; adopted as `where`
+- Summary: github/awesome-copilot `extensions/where-was-i` (MIT, a Copilot CLI extension) gathers branch, base ref (origin/HEAD, else common defaults), merge base, branch commits, recent log, porcelain status, diff stats and ahead/behind, then sends a resume prompt. everlast-resume read only HANDOFF.md and the doc set, never the code's git state. Measured on 196 local repos and worktrees: 64 had commits ahead of their base or uncommitted files, and in 42 of those HANDOFF.md was missing or did not name the branch, so the work in progress was recorded only in git. Adopted the read-only gather as `everlast.py where` with a HANDOFF-names-branch check; the canvas UI, diff viewer and auto-prompt were left out.
+- Track: practice
+- Sources: https://github.com/github/awesome-copilot/tree/main/extensions/where-was-i
+
 ### R-20261203-1 · 2026-12-03 · Practice: awesome-copilot memory-bank instructions (Cline-style memory bank), nothing to adopt
 - Summary: github/awesome-copilot `instructions/memory-bank.instructions.md` (MIT) keeps a `memory-bank/` of seven core files (projectbrief, productContext, activeContext, systemPatterns, techContext, progress, tasks/_index.md with In Progress / Pending / Completed / Abandoned) and tells the agent to read ALL of them at the start of every task; updates on discovering patterns, after significant changes, on "update memory bank" (review every file) and when context needs clarifying. Mapping: activeContext + progress = HANDOFF.md; systemPatterns = decisions/; tasks/ = plans/ (status in frontmatter, shown by the generated INDEX); projectbrief/productContext/techContext = README and AGENTS.md; per-task progress log = log/ events. Everlast deliberately reverses the read-everything rule (INDEX first, load only matching entries; R-20260913-1 found always-on context does not move correctness) and already lints budgets, stale_after and dead paths, which the memory bank lacks. Its "review every file" trigger is covered by `everlast.py lint --all` plus `maintain`. Nothing missing worth a check or template section.
 - Track: practice
