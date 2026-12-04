@@ -200,6 +200,7 @@ def main():
         check_050(tmp, env)
         check_scan_key_shapes(tmp, env)
         check_hidden(tmp, env)
+        check_where(tmp, env)
         print("all checks passed")
     finally:
         # junctions must be removed as links, not trees
@@ -225,6 +226,29 @@ def read_log(root):
     """Every log event under root/log/ (one file per event), joined in name order."""
     d = os.path.join(root, "log")
     return "".join(read_file(os.path.join(d, n)) for n in sorted(os.listdir(d)) if n.endswith(".md") and n != "README.md")
+
+
+def check_where(tmp, env):
+    """where: branch, base, commits ahead, uncommitted files, and whether HANDOFF.md names the branch."""
+    r = os.path.join(tmp, "where-repo")
+    os.makedirs(r)
+    g = lambda *args: subprocess.run(["git", *args], cwd=r, capture_output=True, text=True, env=env)
+    g("init", "-q", "-b", "main"); write_file(os.path.join(r, "a.txt"), "a\n"); g("add", "."); g("commit", "-q", "-m", "base")
+    rc, out = run("where", r, env=env)
+    check("branch main" in out and "0 uncommitted" in out, "where on a clean base branch", out)
+    g("checkout", "-q", "-b", "feature-x"); write_file(os.path.join(r, "b.txt"), "b\n"); g("add", "."); g("commit", "-q", "-m", "add b")
+    write_file(os.path.join(r, "c.txt"), "c\n")
+    rc, out = run("where", r, env=env)
+    check("base main; ahead 1, behind 0" in out and "add b" in out and "?? c.txt" in out and "HANDOFF.md: none" in out,
+          "where lists the branch commits, the untracked file, and a missing HANDOFF", out)
+    write_file(os.path.join(r, "ai-docs", "HANDOFF.md"), "# Handoff\n\nOther work.\n")
+    rc, out = run("where", r, env=env)
+    check("does not name branch feature-x" in out, "where flags a HANDOFF that does not name the branch", out)
+    write_file(os.path.join(r, "ai-docs", "HANDOFF.md"), "# Handoff\n\nOn feature-x.\n")
+    rc, out = run("where", r, env=env)
+    check("names branch feature-x" in out, "where confirms a HANDOFF that names the branch", out)
+    rc, out = run("where", tmp, env=env)
+    check(rc != 0 or "not a git repository" in out, "where outside a repository fails soft", out)
 
 
 def check_migrate_log(tmp, env):
