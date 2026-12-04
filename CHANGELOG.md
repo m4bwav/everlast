@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261204-2 · 2026-12-04 · Plugin 0.8.3: lint checks links in INDEX, HANDOFF and README
+- because: R-20261204-4
+- files: scripts/everlast.py (lint_root), scripts/test_everlast.py (check_lint_top_links), ai-docs/INDEX.md (rebuilt), .claude-plugin/plugin.json
+`lint` now reports dead relative links in the doc set's three top files, which are not entries and were never checked; a dead `log.md` link gets a hint to rebuild the index and point at `log/`. This repo's own INDEX.md still linked log.md and is rebuilt.
+
 ### C-20261204-1 · 2026-12-04 · Plugin 0.8.2: `where` shows the code's state for a resume
 - because: R-20261204-1
 - files: scripts/everlast.py (where_state, cmd_where, parser), scripts/test_everlast.py (check_where), skills/everlast-resume/SKILL.md (Step 2 item 4), .claude-plugin/plugin.json

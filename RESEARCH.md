@@ -56,6 +56,11 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261204-4 · 2026-12-04 · Practice: awesome-copilot docs-sync-audit; its link check found the log.md links the log split left behind, lint now checks the top files
+- Summary: github/awesome-copilot `skills/docs-sync-audit` (MIT) is a read-only doc/code drift audit with a stdlib script that checks only definite claims: documented npm scripts and make targets, relative Markdown links, env names read by code against those documented. Run on everlast, evergreen and everkeep it gave 74, 65 and 44 findings, nearly all noise (example links in templates, env names in prose); the real ones were dead `log.md` links. Across 141 ai-docs sets under the projects folder, 64 of 1241 relative links in INDEX.md, HANDOFF.md and README.md were dead, 63 of them `log.md` after the 0.8.0 log split, and `lint` reported none because it only reads entries. Adopted the one check: lint now resolves links in those three files (C-20261204-2). The env and npm checks have no data here (stdlib Python, no package.json).
+- Track: practice
+- Sources: https://github.com/github/awesome-copilot/tree/main/skills/docs-sync-audit
+
 ### R-20261204-3 · 2026-12-04 · Practice: awesome-copilot mini-context-graph (LLM wiki plus entity graph), already covered
 - Summary: github/awesome-copilot `skills/mini-context-graph` (MIT) stores raw documents as chunks in `data/documents.json`, has the LLM write wiki pages (summaries, entity pages, an index and log) and extract entities and typed relations with a `supporting_text` quote into `data/graph.json`, then answers by keyword match plus BFS over the graph, citing the chunk behind each edge. It is Karpathy's LLM wiki (already tracked, R-20260923-5) with a JSON graph bolted on; no measured gain is claimed. Everlast already has the parts that fit a curated doc set: `entities:` frontmatter with `search --entity`, `evidence:`/`proof_count` on consolidated notes (C-20260926-4) and the typed `Related:` grammar for supersede and contradict edges. A traversable graph pays only on large document corpora, which is graphify's job, not Everlast's. Nothing to adopt; revisit if `search --entity` ever needs multi-hop answers.
 - Track: practice
