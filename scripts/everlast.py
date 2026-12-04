@@ -34,6 +34,8 @@ Commands
   recheck  <entry> [<repo>] [--private | --user]   read-only: stale?, cited files changed in git since verified, Verified by
   where    [<repo>] [-n 10]                    read-only: the code's state for a resume (branch, base, commits ahead,
                                                uncommitted files) and whether HANDOFF.md names this branch
+                                               (technique adapted from github/awesome-copilot (MIT), harvest ac-where-was-i:
+                                               https://github.com/github/awesome-copilot/tree/main/extensions/where-was-i)
   verify   <entry> [<repo>] [--failed "what broke"] [--note N] [--private | --user]   record a recheck (verified, stale_after, log)
   maintain [<repo>] [--private | --user] [--apply]   report recheck-due, archive, duplicate, contradiction, lint items;
                                                --apply only archives done/abandoned/superseded entries and rewrites links
