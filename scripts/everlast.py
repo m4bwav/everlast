@@ -30,6 +30,8 @@ Commands
   handoff  <repo> (--body-file F | --stdin) [--private | --user]   replace HANDOFF.md
   index    <repo> [--private | --user]         rebuild INDEX.md (an entry past its stale_after shows "(recheck due)")
   lint     <repo> [--stale-days N] [--all]     budgets, headings, dead paths and links, stale, typed Related, stamps, privacy
+                                               (top-file link check adapted from github/awesome-copilot (MIT), harvest ac-docs-sync-audit:
+                                               https://github.com/github/awesome-copilot/tree/main/skills/docs-sync-audit)
   search   "<query>" [<repo>] [--private] [--user] [--all] [-n 5] [--json]   BM25 over title, aliases, tags, summary, body
   recheck  <entry> [<repo>] [--private | --user]   read-only: stale?, cited files changed in git since verified, Verified by
   where    [<repo>] [-n 10]                    read-only: the code's state for a resume (branch, base, commits ahead,
