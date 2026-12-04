@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261203-1 · 2026-12-03 · Research note: memory-bank file set compared, nothing adopted
+- because: R-20261203-1
+- files: RESEARCH.md (Findings)
+Records the awesome-copilot memory-bank comparison; no code or version change.
+
 ### C-20261128-1 · 2026-11-28 · Plugin 0.8.1: migrate-log repoints relative links
 - because: user request (log migration rollout: link checks failed in seven repos because log/ARCHIVE.md sits one folder deeper than log.md, so links like notes/x.md broke)
 - files: scripts/everlast.py (_relink_down, migrate_log), scripts/test_everlast.py (check_migrate_log), .claude-plugin/plugin.json

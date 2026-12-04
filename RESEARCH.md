@@ -56,6 +56,11 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261203-1 · 2026-12-03 · Practice: awesome-copilot memory-bank instructions (Cline-style memory bank), nothing to adopt
+- Summary: github/awesome-copilot `instructions/memory-bank.instructions.md` (MIT) keeps a `memory-bank/` of seven core files (projectbrief, productContext, activeContext, systemPatterns, techContext, progress, tasks/_index.md with In Progress / Pending / Completed / Abandoned) and tells the agent to read ALL of them at the start of every task; updates on discovering patterns, after significant changes, on "update memory bank" (review every file) and when context needs clarifying. Mapping: activeContext + progress = HANDOFF.md; systemPatterns = decisions/; tasks/ = plans/ (status in frontmatter, shown by the generated INDEX); projectbrief/productContext/techContext = README and AGENTS.md; per-task progress log = log/ events. Everlast deliberately reverses the read-everything rule (INDEX first, load only matching entries; R-20260913-1 found always-on context does not move correctness) and already lints budgets, stale_after and dead paths, which the memory bank lacks. Its "review every file" trigger is covered by `everlast.py lint --all` plus `maintain`. Nothing missing worth a check or template section.
+- Track: practice
+- Sources: https://github.com/github/awesome-copilot/tree/main/instructions/memory-bank.instructions.md
+
 ### R-20261120-1 · 2026-11-20 · Quiet: Claude Code 2.1.322 to 2.1.330 leave memory files alone; claude-mem 16
 - Summary: Claude Code releases 2.1.322 to 2.1.330 (gh release view) change nothing about CLAUDE.md, AGENTS.md or auto memory loading. Related minor items: 2.1.327 lists broken skill, agent and command files in /status (a free check for our skills); 2.1.323 adds engines["claude-code"] to plugin.json; 2.1.329 trust dialog names where a folder's hooks are declared. claude-mem 16.0.0 (2026-11-18) rebuilds its My Work UI and removes the TV page and CLAUDE_MEM_TV_TOKEN; nothing on memory format. Web search for handoff/AGENTS.md practice since 11-15 returned only undated community posts. Tooling: nothing new adopted. Testing: nothing new.
 - Track: subject, tooling, practice, testing
