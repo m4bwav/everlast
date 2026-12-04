@@ -1631,6 +1631,15 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
                 warn("budget", f"{name}: {n} lines, budget {cap}")
         else:
             warn("index", f"{name} missing in {root} (run init)")
+    for name in ("INDEX.md", "HANDOFF.md", "README.md"):  # the top files are not entries; their links rot too (R-20261204-4)
+        p = os.path.join(root, name)
+        if not os.path.isfile(p):
+            continue
+        for lm in LINK_RE.finditer(without_code(read(p))):
+            target = lm.group(3).split("#", 1)[0]
+            if is_relative_target(target) and not os.path.exists(os.path.normpath(os.path.join(root, unquote(target)))):
+                hint = " (the log is log/ now: run index, point HANDOFF and README at log/README.md or log-show)" if target == "log.md" else ""
+                warn("link", f"{name}: dead link [{lm.group(2)[:40]}]({lm.group(3)}){hint}")
     idx = os.path.join(root, "INDEX.md")
     indexed = set(re.findall(r"\]\(([^)]+\.md)\)", read(idx))) if os.path.exists(idx) else set()
     titles, contradictions = {}, set()

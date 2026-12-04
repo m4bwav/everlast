@@ -197,6 +197,7 @@ def main():
         check("local only" not in out, "SessionStart stops asking once the vault has a remote", out)
         check_040(tmp, env)
         check_migrate_log(tmp, env)
+        check_lint_top_links(tmp, env)
         check_050(tmp, env)
         check_scan_key_shapes(tmp, env)
         check_hidden(tmp, env)
@@ -249,6 +250,18 @@ def check_where(tmp, env):
     check("names branch feature-x" in out, "where confirms a HANDOFF that names the branch", out)
     rc, out = run("where", tmp, env=env)
     check(rc != 0 or "not a git repository" in out, "where outside a repository fails soft", out)
+
+
+def check_lint_top_links(tmp, env):
+    """lint flags dead relative links in INDEX.md, HANDOFF.md and README.md (log.md after the log split), not live ones."""
+    r = os.path.join(tmp, "toplinks")
+    run("init", r, env=env)
+    docs = os.path.join(r, "ai-docs")
+    with open(os.path.join(docs, "HANDOFF.md"), "w", encoding="utf-8") as f:
+        f.write("# Handoff\n\nRead [log.md](log.md), [index](INDEX.md) and `[x](gone.md)`.\n")
+    rc, out = run("lint", r, env=env)
+    check("HANDOFF.md: dead link [log.md](log.md) (the log is log/ now" in out, "lint flags a dead log.md link in HANDOFF.md", out)
+    check("dead link [index]" not in out and "gone.md" not in out, "lint leaves live links and code spans alone", out)
 
 
 def check_migrate_log(tmp, env):
