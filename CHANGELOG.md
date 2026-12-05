@@ -2,7 +2,12 @@
 
 Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scripts/`, `hooks/` and the plugin-level companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: [MAINTENANCE.md](MAINTENANCE.md). Each skill keeps its own changelog.
 
-Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
+Entry shape: `### C-20261205-1 · 2026-12-05 · Plugin 0.8.4: shorter skill descriptions
+- because: user request (always-loaded descriptions were 707-1018 chars)
+- files: skills/everlast-capture, everlast-resume, everlast-setup, everlast-vault (SKILL.md frontmatter), .claude-plugin/plugin.json
+Descriptions cut from 3725 to 2137 chars (each under 600): secondary phrasings and the "refresh X / is X stale" tails go, since evergreen-refresh handles those for every unit; main triggers and the boundary clauses stay.
+
+### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
 ### C-20261204-2 · 2026-12-04 · Plugin 0.8.3: lint checks links in INDEX, HANDOFF and README
 - because: R-20261204-4
