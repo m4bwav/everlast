@@ -1,6 +1,6 @@
 ---
 name: everlast-capture
-description: "Record what a session learned so no later agent relearns it: dead ends with the verified fix, design decisions with reasons, living plans, a short HANDOFF, and lessons about the user, routed to the project docs, its private sidecar or the vault's user tier. Use on 'document what we learned', 'write that down', 'handoff', 'wrap up', 'before you finish', 'record this decision', 'note the dead end', 'update the plan', 'remember that for next time', an [everlast] hook line, or unprompted after a dead end, a non-obvious command or a design choice. Also 'refresh everlast-capture' and 'is everlast-capture stale'. Full session wrap-ups are evergreen-wrapup; setup is everlast-setup, reading everlast-resume."
+description: "Record what a session learned so no later agent relearns it: dead ends with the verified fix, decisions with reasons, living plans, a short HANDOFF, lessons about the user, routed to project docs, a private sidecar or the vault's user tier. Use on 'document what we learned', 'write that down', 'handoff', 'before you finish', 'record this decision', 'note the dead end', an [everlast] hook line, or unprompted after a dead end or design choice. Full wrap-ups are evergreen-wrapup."
 ---
 
 # everlast capture (never relearn what a session already paid for)
