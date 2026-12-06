@@ -37,7 +37,9 @@ Comparable tools worth knowing: mattpocock's `handoff` skill (the most installed
 
 ## Install
 
-Paste `templates/INSTALL-PROMPT.txt` into any agent. By hand, Claude Code:
+New to this? Start with [Getting started](https://github.com/m4bwav/everlast/wiki/Getting-Started): it walks through installing Git, Python and the plugin, step by step per OS.
+
+Needs [Git](https://github.com/m4bwav/everlast/wiki/Install-Git) and [Python 3.9+](https://github.com/m4bwav/everlast/wiki/Install-Python); [`gh`](https://github.com/m4bwav/everlast/wiki/Install-GitHub-CLI) is optional. Paste `templates/INSTALL-PROMPT.txt` into any agent. By hand, Claude Code:
 
 ```
 git clone https://github.com/m4bwav/everlast <plugins root>/everlast-protocol
