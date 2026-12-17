@@ -56,6 +56,18 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261216-1 · 2026-12-16 · Practice: MemoryTax, a note is capped by the model that wrote it
+- Track: practice
+- harvestwright: 2610.29823 https://arxiv.org/abs/2610.29823 tier - 2026-12-16
+- Summary: One long conversation, run once: built memory (Mem0-style) only paid off for the weak model, and building it cost more than a whole full-context run. Notes written by a weak model capped any later reader at the weak model's score, whoever read them. A strong model grepping the raw file scored near the full-context result at under half its cost. For everlast: capture is the frontier model's job and keeps exact strings (commands, paths, error text); resume searches the raw notes before concluding nothing was recorded.
+- Sources: https://arxiv.org/abs/2610.29823
+
+### R-20261216-2 · 2026-12-16 · Practice: CorpusMap, entity-keyed navigation over a corpus
+- Track: practice
+- harvestwright: 2609.37226 https://arxiv.org/abs/2609.37226 tier - 2026-12-16
+- Summary: An entity-keyed navigation layer beat plain search by 6 to 12 quality points with a third to half fewer tokens on corpora of 2.8k to 6.4k documents (3 runs); free LLM-written wikis and summary pages did not beat plain search. everlast already has hand-set `entities:` frontmatter and `everlast.py entities`, which is the core idea. A deterministic extractor tested on 20 and 45 doc sets was too noisy (status words came out as entities). Revisit automatic extraction when a doc set passes about 1,000 entries.
+- Sources: https://arxiv.org/abs/2609.37226
+
 ### R-20261204-4 · 2026-12-04 · Practice: awesome-copilot docs-sync-audit; its link check found the log.md links the log split left behind, lint now checks the top files
 - Summary: github/awesome-copilot `skills/docs-sync-audit` (MIT) is a read-only doc/code drift audit with a stdlib script that checks only definite claims: documented npm scripts and make targets, relative Markdown links, env names read by code against those documented. Run on everlast, evergreen and everkeep it gave 74, 65 and 44 findings, nearly all noise (example links in templates, env names in prose); the real ones were dead `log.md` links. Across 141 ai-docs sets under the projects folder, 64 of 1241 relative links in INDEX.md, HANDOFF.md and README.md were dead, 63 of them `log.md` after the 0.8.0 log split, and `lint` reported none because it only reads entries. Adopted the one check: lint now resolves links in those three files (C-20261204-2). The env and npm checks have no data here (stdlib Python, no package.json).
 - Track: practice
