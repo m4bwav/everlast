@@ -375,3 +375,10 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 - Sources: https://arxiv.org/abs/2607.01224
 - Magnitude: minor (backlog seed)
 - Applied: none
+
+### R-20261217-3 · 2026-12-17 · Agent-native memory systems measured per module
+- Summary: arXiv 2606.24775 compared 12 agent memory systems module by module. Linking a revised fact to the one it corrects handled updates best, keeping original text beat heavier summaries, long context alone stayed competitive, and cost followed how far each write spreads. Everlast already does these (supersedes links, verbatim entries, small IDed deltas, no whole-store rewrites). Single runs, no lexical file store tested. Open point: a recall@k check on the bench fixture against everlast-resume's open-at-most-three rule.
+- Track: subject
+- Sources: https://arxiv.org/abs/2606.24775
+- Magnitude: minor (backlog seed)
+- Applied: none
