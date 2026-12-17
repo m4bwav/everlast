@@ -680,11 +680,44 @@ def check_040(tmp, env):
     check(rc == 1 and "missing id `L-083`" in out and "missing url" in out and "90 s" in out and "build.ps1" in out,
           "preserve fails and lists every dropped ID, URL, number and path", out)
     arch = os.path.join(tmp, "pres-archive.md")
-    write_file(arch, "### L-083 · 2026-10-15\nbuild.ps1 ran in 90s. Source https://example.com/x\n")
+    write_file(arch, "### L-083 · 2026-10-15\nscripts/build.ps1 ran in 90s. Source https://example.com/x\n")
     rc, out = run("preserve", old, new, "--also", arch)
     check(rc == 0 and "recall 1.000" in out, "preserve passes when the dropped facts moved to an --also archive", out)
     rc, out = run("preserve", old, new, "--min", "0.5", "--json")
     check(rc == 0 and json.loads(out)["ok"] and json.loads(out)["recall"] < 1, "preserve --min lowers the bar and --json reports recall", out)
+    empty = os.path.join(tmp, "pres-empty.md")
+    write_file(empty, "")
+    write_file(old, "Shipped v0.8.5 in PR #51; the server is on port 8188 and holds 1,000 rows.\n")
+    rc, out = run("preserve", old, empty)
+    check(rc == 1 and all(t in out for t in ("v0.8.5", "#51", "8188", "1,000")), "preserve extracts versions, #N refs and bare 3+ digit numbers", out)
+    write_file(new, "Shipped v0.8.5 (PR #51), port 8188, 1000 rows.\n")
+    rc, out = run("preserve", old, new)
+    check(rc == 0, "preserve reads 1,000 and 1000 as the same number", out)
+    write_file(old, "just some words\n")
+    rc, out = run("preserve", old, empty)
+    check(rc == 0 and "no fact token" in out, "preserve warns when a non-empty OLD yields no facts", out)
+    write_file(old, "Edit D:/a/b/c.py and `inventory.v`.\n")
+    write_file(new, "Edit X:/other/c.py and v.\n")
+    rc, out = run("preserve", old, new)
+    check(rc == 1 and "D:/a/b/c.py" in out and "inventory.v" in out, "preserve compares full paths, and a dotted name needs more than a lone letter", out)
+    write_file(new, "Edit d:\\a\\b\\c.py and `inventory.v`.\n")
+    rc, out = run("preserve", old, new)
+    check(rc == 0, "preserve normalizes slashes and drive case", out)
+    # the maintain guard: a pass that lost a fact restores every file and exits 1
+    sys.path.insert(0, HERE)
+    import everlast as ev
+    groot = os.path.join(tmp, "guard")
+    os.makedirs(groot)
+    write_file(os.path.join(groot, "a.md"), "L-001 only\n")
+    write_file(os.path.join(groot, "new.md"), "added by the pass\n")
+    before = {os.path.join(groot, "a.md"): "L-001 and L-002, see https://example.com/y\n"}
+    try:
+        ev._maintain_guard(groot, before)
+        code = 0
+    except SystemExit as e:
+        code = e.code
+    check(code == 1 and read_file(os.path.join(groot, "a.md")) == before[os.path.join(groot, "a.md")] and not os.path.exists(os.path.join(groot, "new.md")),
+          "maintain --apply guard refuses a lossy pass and restores every file", str(code))
 
     # the fork's two fixes: register merges an existing ai-docs into the store; vault paths expand variables
     r4 = os.path.join(tmp, "repo4")

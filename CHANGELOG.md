@@ -9,6 +9,11 @@ Descriptions cut from 3725 to 2137 chars (each under 600): secondary phrasings a
 
 ### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261217-2 · 2026-12-17 · Plugin 0.8.6: `preserve` closes its blind spots
+- because: arXiv:2607.26637; an independent check of 0.8.5 found facts it never extracted and matches that were too loose
+- files: scripts/everlast.py (FACT_PATTERNS, _squash, fact_tokens, preserve_check, cmd_preserve), scripts/test_everlast.py (preserve checks, maintain guard refusal), .claude-plugin/plugin.json
+Version strings (v0.8.5), `#N` references and bare numbers of three or more digits are facts now, and 1,000 equals 1000. Paths are compared in full (slashes and drive case normalized); only link targets keep the file-name match that relinking needs. A dotted name passes on its last part only when that part has 3+ characters and stands as a word. A non-empty OLD that yields no fact prints a warning. Re-measured on the 2026-10-14 consolidation: 11 of 321 facts dropped (7 before, plus 4 exact paths or values the old rules matched by file name or skipped).
+
 ### C-20261217-1 · 2026-12-17 · Plugin 0.8.5: `preserve` keep-every-fact check, guarding `maintain --apply`
 - because: arXiv:2607.26637 (an unguarded reorganize pass of a markdown memory store silently drops facts; one keep-every-fact rule prevents it)
 - files: scripts/everlast.py (fact_tokens, preserve_check, cmd_preserve, _maintain_guard, cmd_maintain, parser), scripts/test_everlast.py (preserve checks), .claude-plugin/plugin.json
