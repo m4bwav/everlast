@@ -9,6 +9,11 @@ Descriptions cut from 3725 to 2137 chars (each under 600): secondary phrasings a
 
 ### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261217-1 · 2026-12-17 · Plugin 0.8.5: `preserve` keep-every-fact check, guarding `maintain --apply`
+- because: arXiv:2607.26637 (an unguarded reorganize pass of a markdown memory store silently drops facts; one keep-every-fact rule prevents it)
+- files: scripts/everlast.py (fact_tokens, preserve_check, cmd_preserve, _maintain_guard, cmd_maintain, parser), scripts/test_everlast.py (preserve checks), .claude-plugin/plugin.json
+`everlast.py preserve OLD NEW [--also ARCHIVE ...] [--min 1.0] [--json]` extracts IDs, dates, numbers with units, paths, link targets, URLs and code spans from OLD and exits 1 when any is missing from NEW and the archives, listing each. `maintain --apply` runs the same check over the doc set after its archive pass and restores every file on a loss unless `--allow-drop`. Measured on the evergreen LEARNINGS consolidation of 2026-10-14 (C-20261014-4): 7 of 302 facts dropped with no archive copy, undetected until now.
+
 ### C-20261204-2 · 2026-12-04 · Plugin 0.8.3: lint checks links in INDEX, HANDOFF and README
 - because: R-20261204-4
 - files: scripts/everlast.py (lint_root), scripts/test_everlast.py (check_lint_top_links), ai-docs/INDEX.md (rebuilt), .claude-plugin/plugin.json
