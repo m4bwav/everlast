@@ -39,8 +39,10 @@ Commands
                                                (technique adapted from github/awesome-copilot (MIT), harvest ac-where-was-i:
                                                https://github.com/github/awesome-copilot/tree/main/extensions/where-was-i)
   verify   <entry> [<repo>] [--failed "what broke"] [--note N] [--private | --user]   record a recheck (verified, stale_after, log)
-  maintain [<repo>] [--private | --user] [--apply]   report recheck-due, archive, duplicate, contradiction, lint items;
+  maintain [<repo>] [--private | --user] [--apply] [--allow-drop]   report recheck-due, archive, duplicate, contradiction, lint items;
                                                --apply only archives done/abandoned/superseded entries and rewrites links
+  preserve <old.md> <new.md> [--also F ...] [--min 1.0] [--json]   keep-every-fact check after a rewrite: recall of IDs, dates,
+                                               numbers with units, paths, URLs and code spans; exit 1 below --min (arXiv:2607.26637)
   log      <repo> --op OP --title T [--private | --user]
   scan     <repo|path> [--json]                privacy scan of a repo-safe root (people, credentials, redact list)
   resolve  <repo> [--private | --user]         print the docs root a write would go to
@@ -2168,6 +2170,101 @@ def archive_entries(root, rels):
     return [rel for rel, _, _ in plan], changed
 
 
+# ---------------------------------------------------------------- preserve (keep-every-fact check for a rewrite)
+# arXiv:2607.26637: an unguarded reorganize pass over a markdown memory store silently drops facts; one keep-every-fact
+# rule (every load-bearing token of the old text must survive in the new text or an archive) prevents it.
+FACT_PATTERNS = [
+    ("url", re.compile(r"https?://[^\s)>\]`\"'|]+")),
+    ("link", re.compile(r"\]\(([^)\s#]+)")),
+    ("code", re.compile(r"`([^`\n]{2,80})`")),
+    ("id", re.compile(r"\b[A-Z]{1,4}-\d{3,}(?:-\d+)*\b")),
+    ("date", re.compile(r"\b\d{4}-\d{2}-\d{2}\b")),
+    ("path", re.compile(r"(?<![\w/:.])(?:[\w.-]+[/\\])+[\w.-]+\.[A-Za-z0-9]{1,5}\b|\b[\w-]+\.(?:py|md|json|js|ts|cs|ps1|sh|yml|yaml|toml|txt|html|csv)\b")),
+    ("number", re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:%|ms|sec|s|min|h|hours?|days?|weeks?|[KMGT]i?B|px|chars?|tokens?|lines?|files?|entries|commits?|tests?|x)(?![\w])", re.I)),
+]
+
+
+def _squash(s):
+    return re.sub(r"\s+", "", s).lower()
+
+
+def fact_tokens(text):
+    """Load-bearing tokens of a markdown text, in first-seen order: (kind, token, line number). Paths and link targets
+    are keyed by their last segment, so a moved or relinked file still counts as kept."""
+    seen, out = set(), []
+    for n, line in enumerate(text.splitlines(), 1):
+        for kind, rx in FACT_PATTERNS:
+            for m in rx.finditer(line):
+                tok = (m.group(1) if rx.groups else m.group(0)).rstrip(".,;:")
+                if kind == "code" and (not re.match(r"[\w~$./-]", tok) or len(re.findall(r"[A-Za-z0-9]", tok)) < 2):
+                    continue   # half of a nested or broken backtick pair, or an escape like \n
+                if kind in ("path", "link") or (kind == "code" and re.search(r"[/\\]", tok) and " " not in tok):
+                    tok = re.split(r"[/\\]", tok.rstrip("/\\"))[-1]
+                    if not tok or tok in (".", ".."):
+                        continue
+                key = _squash(tok)
+                if len(key) < 2 or key in seen:
+                    continue
+                seen.add(key)
+                out.append((kind, tok, n))
+    return out
+
+
+def preserve_check(old_text, new_texts):
+    """Recall of old_text's fact tokens in the new texts: (recall, total, missing [(kind, token, line)])."""
+    toks = fact_tokens(old_text)
+    hay = _squash("\n".join(new_texts))
+    def kept(tok):   # a dotted name like `mod.func` also counts when the rewrite keeps `func`
+        return _squash(tok) in hay or (re.fullmatch(r"\w+(?:\.\w+)+", tok) is not None and _squash(tok.split(".")[-1]) in hay)
+    missing = [t for t in toks if not kept(t[1])]
+    return ((len(toks) - len(missing)) / len(toks) if toks else 1.0), len(toks), missing
+
+
+def cmd_preserve(a):
+    """everlast.py preserve OLD NEW [--also F ...] [--min R] [--json]: fail when a rewrite lost facts (arXiv:2607.26637)."""
+    for f in [a.old, a.new] + (a.also or []):
+        if not os.path.isfile(f):
+            fail(f"no such file: {f}")
+    rec, total, missing = preserve_check(read(a.old), [read(a.new)] + [read(f) for f in (a.also or [])])
+    ok = rec >= a.min
+    if a.json:
+        print(json.dumps({"recall": round(rec, 4), "facts": total, "missing": [{"kind": k, "token": t, "line": n} for k, t, n in missing], "ok": ok}))
+    else:
+        print(f"preserve: {total - len(missing)}/{total} facts kept (recall {rec:.3f}, min {a.min}) -> {'ok' if ok else 'FACTS DROPPED'}")
+        for k, t, n in missing:
+            print(f"  - missing {k} `{t}` (old line {n})")
+    if not ok:
+        sys.exit(1)
+
+
+def _md_texts(root):
+    out = {}
+    for dp, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(".md"):
+                out[os.path.join(dp, f)] = read(os.path.join(dp, f))
+    return out
+
+
+def _maintain_guard(root, before):
+    """After an archive pass: refuse and restore every .md file when a fact of the old doc set is gone."""
+    after = _md_texts(root)
+    rec, total, missing = preserve_check("\n".join(before.values()), list(after.values()))
+    if rec >= 1.0:
+        return
+    for path in after:
+        if path not in before:
+            os.remove(path)
+    for path, text in before.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        write(path, text)
+    print(f"maintain --apply refused: the archive pass would drop {len(missing)} of {total} facts (preserve check, "
+          "arXiv:2607.26637); every file restored. --allow-drop overrides.")
+    for k, t, n in missing[:20]:
+        print(f"  - missing {k} `{t}`")
+    sys.exit(1)
+
+
 def cmd_maintain(a):
     repo = os.path.abspath(a.repo)
     root = docs_root(repo, a.root, a.private, a.user)
@@ -2178,7 +2275,10 @@ def cmd_maintain(a):
     on = today_date()
     rep = maintenance(root, repo, on, scan)
     if a.apply and rep["archive"]:
+        before = _md_texts(root)
         moved, relinked = archive_entries(root, rep["archive"])
+        if moved and not a.allow_drop:
+            _maintain_guard(root, before)
         if moved:
             build_index(root, on)
             log_event(root, f"## [{today()}] prune | archived {len(moved)} entr{'y' if len(moved) == 1 else 'ies'} to archive/ (maintain --apply): {', '.join(moved)}\n")
@@ -3140,7 +3240,12 @@ def main():
     p.add_argument("repo", nargs="?", default="."); p.add_argument("--root", default="ai-docs")
     g = p.add_mutually_exclusive_group(); g.add_argument("--private", action="store_true"); g.add_argument("--user", action="store_true")
     p.add_argument("--apply", action="store_true", help="do the deterministic part: archive and relink (never merges, deletes or edits content)")
+    p.add_argument("--allow-drop", action="store_true", help="apply even when the preserve check finds a fact the pass would lose")
     p.set_defaults(fn=cmd_maintain)
+    p = sub.add_parser("preserve", help="keep-every-fact check: recall of OLD's IDs, dates, numbers, paths, URLs and code in NEW (+ --also); arXiv:2607.26637")
+    p.add_argument("old"); p.add_argument("new"); p.add_argument("--also", action="append", help="archive or split file the content may have moved to (repeatable)")
+    p.add_argument("--min", type=float, default=1.0, help="lowest recall that passes (default 1.0)"); p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_preserve)
     p = sub.add_parser("scan"); p.add_argument("path"); p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_scan)
     p = sub.add_parser("clean", help="drop hidden characters and break tags imitating agent markup in a file or every .md under a folder")
     p.add_argument("path"); p.add_argument("--dry-run", action="store_true"); p.set_defaults(fn=cmd_clean)

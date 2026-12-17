@@ -670,6 +670,22 @@ def check_040(tmp, env):
     rc, out = run("lint", r3, env=e_sep)
     check("old-rollout" not in out, "no dead link is left after the archive move", out)
 
+    # preserve (arXiv:2607.26637): a rewrite that drops a fact fails; one that rewords and moves facts to an archive passes
+    old = os.path.join(tmp, "pres-old.md")
+    write_file(old, "# Learnings\n\n### L-082 · 2026-10-14\nThe `keep.py` package has 4,089 lines; see [design](plans/design.md) and https://example.com/x.\n"
+                    "### L-083 · 2026-10-15\nBuild took 90 s on `scripts/build.ps1`.\n")
+    new = os.path.join(tmp, "pres-new.md")
+    write_file(new, "# Learnings\n\n### L-082 · 2026-10-14\nThe `keep.py` package has 4,089 lines (design: [here](../ai-docs/plans/design.md)).\n")
+    rc, out = run("preserve", old, new)
+    check(rc == 1 and "missing id `L-083`" in out and "missing url" in out and "90 s" in out and "build.ps1" in out,
+          "preserve fails and lists every dropped ID, URL, number and path", out)
+    arch = os.path.join(tmp, "pres-archive.md")
+    write_file(arch, "### L-083 · 2026-10-15\nbuild.ps1 ran in 90s. Source https://example.com/x\n")
+    rc, out = run("preserve", old, new, "--also", arch)
+    check(rc == 0 and "recall 1.000" in out, "preserve passes when the dropped facts moved to an --also archive", out)
+    rc, out = run("preserve", old, new, "--min", "0.5", "--json")
+    check(rc == 0 and json.loads(out)["ok"] and json.loads(out)["recall"] < 1, "preserve --min lowers the bar and --json reports recall", out)
+
     # the fork's two fixes: register merges an existing ai-docs into the store; vault paths expand variables
     r4 = os.path.join(tmp, "repo4")
     os.makedirs(os.path.join(r4, "ai-docs", "plans"))
