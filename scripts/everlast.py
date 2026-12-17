@@ -3,6 +3,7 @@
 
 Pure standard library. Every command fails soft (prints a note, exits 0) unless --strict is given,
 so it is safe inside hooks. Descended from aidocs.py (the ai-docs-* skills, absorbed 2026-09-13).
+Provenance: preserve follows arXiv 2607.26637 (https://arxiv.org/abs/2607.26637), keep-every-fact on rewrites.
 
 Two tiers, one layout ("a docs root"):
   INDEX.md      generated; one line per entry; the only file an always-on pointer names
