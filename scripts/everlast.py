@@ -2179,13 +2179,20 @@ FACT_PATTERNS = [
     ("code", re.compile(r"`([^`\n]{2,80})`")),
     ("id", re.compile(r"\b[A-Z]{1,4}-\d{3,}(?:-\d+)*\b")),
     ("date", re.compile(r"\b\d{4}-\d{2}-\d{2}\b")),
-    ("path", re.compile(r"(?<![\w/:.])(?:[\w.-]+[/\\])+[\w.-]+\.[A-Za-z0-9]{1,5}\b|\b[\w-]+\.(?:py|md|json|js|ts|cs|ps1|sh|yml|yaml|toml|txt|html|csv)\b")),
+    ("path", re.compile(r"(?<![\w/:.])(?:[A-Za-z]:[/\\])?(?:[\w.-]+[/\\])+[\w.-]+\.[A-Za-z0-9]{1,5}\b|\b[\w-]+\.(?:py|md|json|js|ts|cs|ps1|sh|yml|yaml|toml|txt|html|csv)\b")),
     ("number", re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:%|ms|sec|s|min|h|hours?|days?|weeks?|[KMGT]i?B|px|chars?|tokens?|lines?|files?|entries|commits?|tests?|x)(?![\w])", re.I)),
 ]
 
 
-def _squash(s):
-    return re.sub(r"\s+", "", s).lower()
+FACT_PATTERNS += [
+    ("version", re.compile(r"(?<![\w.])v?\d+\.\d+\.\d+(?:-[\w.]+)?(?![\w.]*\w)")),
+    ("ref", re.compile(r"(?<![\w&#])#\d+\b")),
+    ("number", re.compile(r"(?<![\w.,-])(?:\d{1,3}(?:,\d{3})+|\d{3,})(?![\w-]|[.,]\d)")),
+]
+
+
+def _squash(s):   # no whitespace, lower case, forward slashes, no thousands commas (1,000 = 1000)
+    return re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", re.sub(r"\s+", "", s).lower().replace("\\", "/"))
 
 
 def fact_tokens(text):
@@ -2198,10 +2205,12 @@ def fact_tokens(text):
                 tok = (m.group(1) if rx.groups else m.group(0)).rstrip(".,;:")
                 if kind == "code" and (not re.match(r"[\w~$./-]", tok) or len(re.findall(r"[A-Za-z0-9]", tok)) < 2):
                     continue   # half of a nested or broken backtick pair, or an escape like \n
-                if kind in ("path", "link") or (kind == "code" and re.search(r"[/\\]", tok) and " " not in tok):
+                if kind == "link":   # a relinked or moved entry keeps its file name
                     tok = re.split(r"[/\\]", tok.rstrip("/\\"))[-1]
                     if not tok or tok in (".", ".."):
                         continue
+                elif kind == "path" or (kind == "code" and re.search(r"[/\\]", tok) and " " not in tok):
+                    tok = re.sub(r"^(?:\.\.?[/\\])+", "", tok)   # full path compared; only ./ and ../ prefixes drop
                 key = _squash(tok)
                 if len(key) < 2 or key in seen:
                     continue
@@ -2214,8 +2223,13 @@ def preserve_check(old_text, new_texts):
     """Recall of old_text's fact tokens in the new texts: (recall, total, missing [(kind, token, line)])."""
     toks = fact_tokens(old_text)
     hay = _squash("\n".join(new_texts))
-    def kept(tok):   # a dotted name like `mod.func` also counts when the rewrite keeps `func`
-        return _squash(tok) in hay or (re.fullmatch(r"\w+(?:\.\w+)+", tok) is not None and _squash(tok.split(".")[-1]) in hay)
+    words = "\n".join(new_texts).lower()
+    def kept(tok):   # a dotted name like `mod.func` also counts when the rewrite keeps `func` as a whole word (3+ chars)
+        if _squash(tok) in hay:
+            return True
+        last = tok.split(".")[-1]
+        return (re.fullmatch(r"[A-Za-z_]\w*(?:\.\w+)+", tok) is not None and len(last) >= 3
+                and re.search(r"(?<![\w.])" + re.escape(last.lower()) + r"(?!\w)", words) is not None)
     missing = [t for t in toks if not kept(t[1])]
     return ((len(toks) - len(missing)) / len(toks) if toks else 1.0), len(toks), missing
 
@@ -2227,6 +2241,8 @@ def cmd_preserve(a):
             fail(f"no such file: {f}")
     rec, total, missing = preserve_check(read(a.old), [read(a.new)] + [read(f) for f in (a.also or [])])
     ok = rec >= a.min
+    if not total and read(a.old).strip():
+        print("preserve: warning: OLD is not empty but no fact token was found in it; this check proves nothing here", file=sys.stderr)
     if a.json:
         print(json.dumps({"recall": round(rec, 4), "facts": total, "missing": [{"kind": k, "token": t, "line": n} for k, t, n in missing], "ok": ok}))
     else:
