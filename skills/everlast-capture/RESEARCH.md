@@ -74,6 +74,11 @@ Refresh notes (2026-09-22): `skills.sh/api/search?q=` for install counts; the MC
 
 ## Findings log
 
+### R-20261216-1 · 2026-12-16 · Pointer: steering docs with test-enforced examples (arXiv:2609.05364)
+- Summary: SMART (arXiv:2609.05364) suggests a doc that steers agents carry a worked example with exact values a test enforces, and that struggles of sub-agents be logged per doc to find rewrites; full note in chainwright RESEARCH.md R-20261216-3.
+- Track: practice. Sources: https://arxiv.org/abs/2609.05364
+- magnitude 0.1 · applied: none
+
 ### R-20261204-1 · 2026-12-04 · Practice: bug-receipt status line (VERIFIED, PARTIAL, BLOCKED) is already covered
 - Summary: github/awesome-copilot `skills/bug-receipt` (MIT, last commit 2026-08-14) closes a defect with a seven-row receipt (problem, baseline, root cause, change, proof, gaps, evidence source) and a status VERIFIED, PARTIAL or BLOCKED, plus a Node validator for a JSON form whose invariants say VERIFIED needs an observed baseline, a located cause, a change, all checks passed and no gaps. This skill already demands the same proof in a different shape: a solution needs `## Verified by` (lint warns when missing), `recheck` reads it, `verify --failed` records a failed recheck, and `evergreen-tune` ends each `C-` entry with `verified: <evidence>` or `verified: none`. Measured 2026-12-04 over the solution entries in the local repositories and worktrees: 47 files, 10 without a `Verified by` heading, 3 distinct entries once worktree copies are folded (one has no headings, one uses `## Verify`, one is a reference page filed as a solution), and lint already flags all three. Nothing measured would change with a status word; the one idea worth keeping is the evidence-source marker (executed now, supplied, mixed). Revisit if a recheck ever reuses a fix whose proof was only supplied by the user.
 - Track: practice. Sources: https://github.com/github/awesome-copilot/tree/main/skills/bug-receipt
