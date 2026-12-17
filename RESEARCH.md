@@ -361,3 +361,10 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 ### R-20260913-1 · 2026-09-13 · Subject: always-on context files do not move correctness (three studies)
 - track: subject · magnitude: 0.7 · applied: C-20260913-1 (eight-line pointer; no overviews)
 - ETH Zurich 2602.11988: no success gain, +20% cost, LLM-written files slightly worse. 2605.10039 (1,650 Claude Code sessions): size, position, architecture and contradictions have no detectable effect on adherence; adherence decays about 5.6% per generated function. 2607.27250 (Claude Code and Codex, 288 runs): context injection bounded to at most 10 to 15 points and never converts a near miss. Claude Code's `/doctor` now trims layouts and overviews and keeps pitfalls, rationale and non-default conventions. Sources: https://www.sri.inf.ethz.ch/publications/gloaguen2026agentsmd, https://arxiv.org/pdf/2605.10039, https://arxiv.org/abs/2607.27250, https://code.claude.com/docs/en/memory
+
+### R-20261217-1 · 2026-12-17 · Bad Memory: visible-text payloads, regex lint not worth it
+- Summary: Re-read of arXiv 2607.14611 (hidden-character stripping already landed, see the earlier entry). Its payloads are plain visible text. A scratch regex lint (secret paths, pipe-to-shell, forced recommendations) hit 9 of 6177 real ai-docs and LEARNINGS files, all harmless, caught 2 of the 3 paper payloads and none once paraphrased, so it was not adopted. Seeds left: trust tiers for auto-loaded files and a review step for edits to them; test on paraphrased payloads planted in a scratch ai-docs set, catch rate against false hits on the real corpus.
+- Track: subject
+- Sources: https://arxiv.org/abs/2607.14611
+- Magnitude: minor (backlog seed)
+- Applied: none
