@@ -56,6 +56,12 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261216-3 · 2026-12-16 · Practice: graph memory lost to flat retrieval at the same budget
+- Track: practice
+- harvestwright: 2608.28978 https://arxiv.org/abs/2608.28978 tier - 2026-12-16
+- Summary: On LongMemEval with five retrieval roots on both sides, turns extracted into a typed graph scored below plain top-5 retrieval over the raw turns (token F1 0.417 vs 0.468, paired bootstrap over 500 questions). The loss was largest when recalling what the assistant itself had said, because extraction drops the wording. Pruning low-scoring nodes (recency, access count, degree, age) removed about a tenth of the graph and changed scores by noise only. One benchmark, one threshold. For everlast: keep notes verbatim with lexical search and archive-not-delete; revisit ranked archiving only if search slows, measured by bench Recall@3 before and after.
+- Sources: https://arxiv.org/abs/2608.28978
+
 ### R-20261216-1 · 2026-12-16 · Practice: MemoryTax, a note is capped by the model that wrote it
 - Track: practice
 - harvestwright: 2610.29823 https://arxiv.org/abs/2610.29823 tier - 2026-12-16
