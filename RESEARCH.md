@@ -368,3 +368,10 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 - Sources: https://arxiv.org/abs/2607.14611
 - Magnitude: minor (backlog seed)
 - Applied: none
+
+### R-20261217-2 · 2026-12-17 · AutoMem: revise the memory schema from whole trajectories
+- Summary: arXiv 2607.01224 lets a strong model review full agent traces and revise memory file schema and prompts, keeping only measured wins (Crafter 25.0 to 47.3% with the model frozen; seeds may overlap tests). The loop matches evergreen-wrapup plus everlast's schema. Seed: a lint counting, per session transcript, ai-docs searches that found nothing and writes duplicating an existing note; compare on 5 transcripts plus 5 held-out.
+- Track: subject
+- Sources: https://arxiv.org/abs/2607.01224
+- Magnitude: minor (backlog seed)
+- Applied: none
