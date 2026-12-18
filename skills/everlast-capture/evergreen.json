@@ -14,8 +14,8 @@
   "topic": "how AI coding agents capture session knowledge in modular, on-demand repo documentation",
   "tier": "fast",
   "interval_days": 4.69,
-  "last_checked": "2026-11-20",
-  "next_due": "2026-11-25",
+  "last_checked": "2026-12-18",
+  "next_due": "2026-12-23",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -110,12 +110,18 @@
       "m": 0.1,
       "interval_after": 4.69,
       "note": "quiet, shared pass with plugin; cost: shared"
+    },
+    {
+      "date": "2026-12-18",
+      "m": 0.1,
+      "interval_after": 4.69,
+      "note": "Quiet, shared pass with plugin (R-20261218-1); cost: searches 0 · fetches 0 · tool calls 1"
     }
   ],
   "counts": {
     "learnings": 2,
     "changes": 4,
-    "research": 20,
+    "research": 21,
     "tests": 8
   },
   "consolidate_every": 25,

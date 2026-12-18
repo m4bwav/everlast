@@ -49,6 +49,11 @@ Best sources (primary first): code.claude.com/docs, platform.claude.com (Dreams)
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Quiet (shared pass with the plugin)
+- R-20261218-1: Claude Code 2.1.348 presents MEMORY.md as recall, not rules, matching resume reading ai-docs as the record and native memory as pointers. No SKILL.md change.
+- Magnitude: 0.1
+- applied: note only
+
 - R-20261030-1 (quiet check, all tracks): nothing newer since last_checked for everlast-resume; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises). m 0. applied: none.
 
 Newest first. One entry per material finding; a quiet refresh gets one entry saying so. `Track` is subject, tooling, practice, or testing.
