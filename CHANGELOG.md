@@ -9,6 +9,11 @@ Descriptions cut from 3725 to 2137 chars (each under 600): secondary phrasings a
 
 ### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261217-3 · 2026-12-17 · HANDOFF.md size cap in lint and the session-start hook (unreleased)
+- because: tokenwright R-20261217-5 (`tw.py startdocs` over 154 project HANDOFFs: 36 over ~8000 tokens, 9 over the 25000-token Read limit, ~0.89M tokens per full load); the 50-line budget misses files of few but very long lines
+- files: scripts/everlast.py (`lint_root`, SessionStart hook), scripts/test_everlast.py (`check_handoff_size_cap`)
+`lint` now reports a budget finding when HANDOFF.md is over 32000 characters (~8000 tokens), and the SessionStart hook cuts its printed HANDOFF at the same size with a note to read the rest by range and trim it.
+
 ### C-20261217-2 · 2026-12-17 · Plugin 0.8.6: `preserve` closes its blind spots
 - because: arXiv:2607.26637; an independent check of 0.8.5 found facts it never extracted and matches that were too loose
 - files: scripts/everlast.py (FACT_PATTERNS, _squash, fact_tokens, preserve_check, cmd_preserve), scripts/test_everlast.py (preserve checks, maintain guard refusal), .claude-plugin/plugin.json

@@ -198,6 +198,7 @@ def main():
         check_040(tmp, env)
         check_migrate_log(tmp, env)
         check_lint_top_links(tmp, env)
+        check_handoff_size_cap(tmp, env)
         check_050(tmp, env)
         check_scan_key_shapes(tmp, env)
         check_hidden(tmp, env)
@@ -250,6 +251,16 @@ def check_where(tmp, env):
     check("names branch feature-x" in out, "where confirms a HANDOFF that names the branch", out)
     rc, out = run("where", tmp, env=env)
     check(rc != 0 or "not a git repository" in out, "where outside a repository fails soft", out)
+
+
+def check_handoff_size_cap(tmp, env):
+    """A HANDOFF.md under 50 lines but over the character budget is flagged: long lines cost tokens too."""
+    r = os.path.join(tmp, "bigshort")
+    run("init", r, env=env)
+    with open(os.path.join(r, "ai-docs", "HANDOFF.md"), "w", encoding="utf-8") as f:
+        f.write("# Handoff\n\n## Next single action\n" + ("word " * 2000 + "\n") * 4)
+    rc, out = run("lint", r, env=env)
+    check("HANDOFF.md: ~10" in out and "tokens, budget ~8000" in out, "lint flags a HANDOFF.md over the character budget", out)
 
 
 def check_lint_top_links(tmp, env):

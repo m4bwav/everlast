@@ -1622,6 +1622,9 @@ def rewrite_links(text, old_dir, new_dir, moves):
 PATH_RE = re.compile(r"`([A-Za-z0-9_./\\-]+\.[A-Za-z0-9]{1,6})`")
 
 
+HANDOFF_CHAR_CAP = 32000  # ~8000 tokens; tokenwright startdocs warns at the same size (R-20261217-5)
+
+
 def lint_root(root, repo, stale_days, problems, scan=True, on=None):
     """Append (category, message) findings for one docs root. stale_days None means each kind's own window."""
     def warn(cat, msg):
@@ -1631,9 +1634,12 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
     for name, cap in (("INDEX.md", 120), ("HANDOFF.md", 50)):
         p = os.path.join(root, name)
         if os.path.exists(p):
-            n = len(read(p).splitlines())
+            text = read(p)
+            n = len(text.splitlines())
             if n > cap:
                 warn("budget", f"{name}: {n} lines, budget {cap}")
+            if name == "HANDOFF.md" and len(text) > HANDOFF_CHAR_CAP:  # long lines cost tokens too; it loads whole each session
+                warn("budget", f"{name}: ~{len(text) // 4} tokens, budget ~{HANDOFF_CHAR_CAP // 4}; move history to log/ and detail to linked files")
         else:
             warn("index", f"{name} missing in {root} (run init)")
     for name in ("INDEX.md", "HANDOFF.md", "README.md"):  # the top files are not entries; their links rot too (R-20261204-4)
@@ -3108,7 +3114,10 @@ def cmd_hook_run(a):
             text = read(h)
             if "## Next single action" in text and "<One thing." not in text:
                 print("[everlast] HANDOFF.md from the last session (load INDEX.md entries only as the task needs them):")
-                print("\n".join(text.splitlines()[:50]))
+                shown = "\n".join(text.splitlines()[:50])
+                if len(shown) > HANDOFF_CHAR_CAP:
+                    shown = shown[:HANDOFF_CHAR_CAP] + f"\n[everlast] HANDOFF.md cut at ~{HANDOFF_CHAR_CAP // 4} tokens; read the rest by range, and trim it"
+                print(shown)
         return
     if event == "Stop":
         if payload.get("stop_hook_active"):
