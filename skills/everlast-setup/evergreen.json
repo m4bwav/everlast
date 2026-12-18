@@ -14,8 +14,8 @@
   "topic": "repository layouts, instruction-file conventions and hooks for AI-agent documentation",
   "tier": "fast",
   "interval_days": 3,
-  "last_checked": "2026-11-20",
-  "next_due": "2026-11-24",
+  "last_checked": "2026-12-18",
+  "next_due": "2026-12-21",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -68,12 +68,18 @@
       "m": 0.1,
       "interval_after": 3,
       "note": "quiet, shared pass with plugin; cost: shared"
+    },
+    {
+      "date": "2026-12-18",
+      "m": 0.1,
+      "interval_after": 3,
+      "note": "Quiet, shared pass with plugin (R-20261218-1); cost: searches 0 · fetches 0 · tool calls 1"
     }
   ],
   "counts": {
     "learnings": 1,
     "changes": 1,
-    "research": 7,
+    "research": 8,
     "tests": 3
   },
   "consolidate_every": 25,

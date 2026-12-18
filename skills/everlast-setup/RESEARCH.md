@@ -47,6 +47,11 @@ Best sources (primary first): code.claude.com/docs, docs.github.com (Copilot CLI
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Quiet (shared pass with the plugin)
+- R-20261218-1: Codex 0.179.0 imports other agents' memory by default and its docs put always-apply rules in AGENTS.md, matching the AGENTS.md pointer setup writes. No SKILL.md change.
+- Magnitude: 0.1
+- applied: note only
+
 ### R-20261120-1 · 2026-11-20 · Quiet (shared pass with the plugin)
 - Summary: covered by the plugin's R-20261120-1: Claude Code 2.1.322 to 2.1.330 quiet on memory files; claude-mem 16 is a UI release. Nothing changes this skill. Tooling, practice, testing: nothing new.
 - Magnitude: 0.1

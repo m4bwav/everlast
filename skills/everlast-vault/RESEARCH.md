@@ -56,6 +56,11 @@ Best sources (primary first): code.claude.com plugin docs (loading, discover-plu
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Note: CLAUDE_CONFIG_DIR hides ~/.claude/CLAUDE.md
+- R-20261218-1: Claude Code 2.1.347 made CLAUDE_CONFIG_DIR breaking; when set, ~/.claude/CLAUDE.md (where a user-tier pointer may live) stops loading unless the config dir CLAUDE.md imports @~/.claude/CLAUDE.md. Add a line to the new-machine notes if a user hits it; no SKILL.md change.
+- Magnitude: 0.2
+- applied: note only
+
 ### R-20261120-1 · 2026-11-20 · Quiet (shared pass with the plugin)
 - Summary: covered by the plugin's R-20261120-1: Claude Code 2.1.322 to 2.1.330 quiet on memory files; claude-mem 16 is a UI release. Nothing changes this skill. Tooling, practice, testing: nothing new.
 - Magnitude: 0.1

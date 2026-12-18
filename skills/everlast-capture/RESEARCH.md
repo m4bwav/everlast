@@ -74,6 +74,11 @@ Refresh notes (2026-09-22): `skills.sh/api/search?q=` for install counts; the MC
 
 ## Findings log
 
+### R-20261218-1 · 2026-12-18 · Quiet (shared pass with the plugin)
+- R-20261218-1 in the plugin RESEARCH.md: Claude Code 2.1.347 no longer overwrites MEMORY.md lines another session added, so mirroring a pointer into native memory is safe beside a parallel session. No SKILL.md change.
+- Magnitude: 0.1
+- applied: note only
+
 ### R-20261216-1 · 2026-12-16 · Pointer: steering docs with test-enforced examples (arXiv:2609.05364)
 - Summary: SMART (arXiv:2609.05364) suggests a doc that steers agents carry a worked example with exact values a test enforces, and that struggles of sub-agents be logged per doc to find rewrites; full note in chainwright RESEARCH.md R-20261216-3.
 - Track: practice. Sources: https://arxiv.org/abs/2609.05364
