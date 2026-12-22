@@ -2,12 +2,12 @@
 
 Findings that back [SKILL.md](SKILL.md). Changes they caused are logged in [CHANGELOG.md](CHANGELOG.md); procedural lessons live in [LEARNINGS.md](LEARNINGS.md); test runs and their evidence in [TESTS.md](TESTS.md); schedule and state in `evergreen.json`. Protocol: MAINTENANCE.md.
 
-Topic: repository layouts, instruction-file conventions and hooks for AI-agent documentation. Tier `moderate`. Last refresh 2026-10-23 (four-track pass; the installed block gained the code-wins rule); next due per `evergreen.json`. The suite's shared findings (why layers, what auto-memory skips, the llm-wiki and compound-engineering shapes, benchmarks) live in `../everlast-capture/RESEARCH.md`; this file keeps only what this skill's own claims depend on.
+Topic: repository layouts, instruction-file conventions and hooks for AI-agent documentation. Tier and dates are in `evergreen.json`. The suite's shared findings (why layers, what auto-memory skips, the llm-wiki and compound-engineering shapes, benchmarks) live in `../everlast-capture/RESEARCH.md`; this file keeps only what this skill's own claims depend on.
 
 ## Current understanding
 
 - Always-on instruction files should be short and rule-shaped; overviews in them are measured cost (everlast-capture:R-20260906-1). The setup block is therefore eight lines and the lint warns when AGENTS.md passes 400 lines.
-- Claude Code reads CLAUDE.md (with `@imports`), `.claude/rules/*.md` (optional `paths:` frontmatter for path scoping), and its own auto-memory. Since 2.1.277 it also reads AGENTS.md natively, but only when no CLAUDE.md or CLAUDE.local.md exists in the working directory or above; with one, only the CLAUDE.md files load, a pointer in prose loads nothing, and adding a CLAUDE.local.md switches the native reading off (R-20260923-1). So a CLAUDE.md (and, in excluded mode, a CLAUDE.local.md) whose first line is `@AGENTS.md` remains the bridge on every version. Copilot reads AGENTS.md and `.github/copilot-instructions.md`; Codex and Cursor read AGENTS.md. One block in AGENTS.md reaches all of them.
+- Claude Code reads CLAUDE.md (with `@imports`), `.claude/rules/*.md` (optional `paths:` frontmatter for path scoping), and its own auto-memory. Since 2.1.277 it also reads AGENTS.md natively, but only when no CLAUDE.md or CLAUDE.local.md exists in the working directory or above; with one, only the CLAUDE.md files load, a pointer in prose loads nothing, and adding a CLAUDE.local.md switches the native reading off (R-20260923-1). So a CLAUDE.md (and, in excluded mode, a CLAUDE.local.md) whose first line is `@AGENTS.md` remains the bridge on every version. A user can also set Project instructions to `claude-md-and-agents-md` to load both, but the setting is per person and ignored in project settings; imports whose path resolves outside the project need one approval in an interactive terminal session (R-20261221-1). Copilot reads AGENTS.md and `.github/copilot-instructions.md`; Codex and Cursor read AGENTS.md. One block in AGENTS.md reaches all of them.
 - Every's compound-engineering plugin already uses `docs/solutions/` and `docs/plans/` with a configurable root; a repo running it should keep that root rather than get a second folder.
 - Claude Code hooks: SessionStart stdout is injected as context; Stop receives `stop_hook_active` and can block once via JSON `decision: block`; PreCompact and SessionEnd stdout do not reach the model. Copilot CLI hooks live in `.github/hooks/*.json` but fired per prompt in interactive mode (github/copilot-cli#991, 2026-01), so the nudge stays Claude Code only until that is fixed.
 - Hooks edit the user's settings; installing them is a consent step, not a default (the evergreen protocol's "never install without a yes").
@@ -16,6 +16,7 @@ Topic: repository layouts, instruction-file conventions and hooks for AI-agent d
 
 - (resolved 2026-09-23) Copilot CLI #991 was closed on 2026-04-08 (everlast-capture:R-20260922-2); `adapters/copilot/hooks.json` already carries `sessionStart` and `sessionEnd`, and the Stop-style nudge stays Claude Code only until someone asks for it there.
 - Does `.claude/rules/` with `paths:` make a better home for path-scoped ai-docs pointers in large monorepos than one AGENTS.md block? Try on the next monorepo. Since Copilot CLI 1.0.89 also reads `.claude/rules` (R-20261011-1), one rules file would reach both tools.
+- Do the @-mention and external-import rules of Claude Code 2.1.354 treat a Windows junction like a symbolic link? Excluded mode's `ai-docs/` is one (R-20261221-1). Probe: @-mention a file under it.
 - Whether Claude Code's plugin path-traversal checks (2.1.251+) affect junctioned skill folders (evergreen:open question); this suite is junctioned.
 
 ## Search plan
@@ -46,6 +47,20 @@ Testing (how work on this subject is verified, and how skills for it are tuned):
 Best sources (primary first): code.claude.com/docs, docs.github.com (Copilot CLI hooks, custom instructions), agents.md, github.com/EveryInc/compound-engineering-plugin, github.com/YawLabs/ctxlint. Noisy: SEO "CLAUDE.md template" posts.
 
 ## Findings log
+
+### R-20261221-1 · 2026-12-21 · Subject: the read-both setting is documented; external imports need an approval
+- Summary: Settles the setting left unconfirmed on 2026-11-15. The Claude Code memory page documents Project instructions in `/config` (or `pluginConfigs` under `cc-plugin-agents-md@builtin`, option `instructionFiles`) with `claude-md-or-agents-md` (default), `claude-md-and-agents-md`, `claude-md` and `managed-only`; it is read from user, `--settings` or managed settings and ignored in project and local ones, so a repository cannot carry it and the `@AGENTS.md` line stays. The same page says an import that resolves outside the working directory loads only after an approval dialog in an interactive terminal session, and a decline is permanent. Step 5's home-folder import in excluded mode depends on that and did not say so. Claude Code 2.1.354 (12-21) also fixed the dialog never appearing for an import through a link to a folder outside the project (issue 113267), and now leaves some links that lead outside the project out of @-mentions unless a `Read` allow rule covers the target. Whether that covers a Windows junction such as excluded mode's `ai-docs/` was not tested. Open issue 98796: a nested `AGENTS.md` does not load when a file beside it is @-mentioned.
+- Track: subject
+- Sources: https://code.claude.com/docs/en/memory, https://github.com/anthropics/claude-code/releases/tag/v2.1.354, https://github.com/anthropics/claude-code/issues/113267, https://github.com/anthropics/claude-code/issues/98796
+- Magnitude: 0.3
+- Applied: C-20261221-1
+
+### R-20261221-2 · 2026-12-21 · Tooling, practice and testing quiet
+- Summary: ctxlint 0.31.2 is a dependency update; compound-engineering has no release since 12-17; the agents.md repository has no commit since 12-15; Copilot CLI 1.0.129 and the Codex 0.180 alphas say nothing on instruction files. Practice: nothing dated after 12-18. Testing: nothing new for scaffold checks.
+- Track: tooling, practice, testing
+- Sources: https://github.com/YawLabs/ctxlint/releases, https://github.com/github/copilot-cli/releases, https://github.com/agentsmd/agents.md/commits/main
+- Magnitude: 0
+- Applied: none
 
 ### R-20261218-1 · 2026-12-18 · Quiet (shared pass with the plugin)
 - R-20261218-1: Codex 0.179.0 imports other agents' memory by default and its docs put always-apply rules in AGENTS.md, matching the AGENTS.md pointer setup writes. No SKILL.md change.

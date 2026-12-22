@@ -2,12 +2,12 @@
 
 Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scripts/`, `hooks/` and the plugin-level companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: [MAINTENANCE.md](MAINTENANCE.md). Each skill keeps its own changelog.
 
-Entry shape: `### C-20261205-1 · 2026-12-05 · Plugin 0.8.4: shorter skill descriptions
-- because: user request (always-loaded descriptions were 707-1018 chars)
-- files: skills/everlast-capture, everlast-resume, everlast-setup, everlast-vault (SKILL.md frontmatter), .claude-plugin/plugin.json
-Descriptions cut from 3725 to 2137 chars (each under 600): secondary phrasings and the "refresh X / is X stale" tails go, since evergreen-refresh handles those for every unit; main triggers and the boundary clauses stay.
+Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
-### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
+### C-20261221-1 · 2026-12-21 · Changelog header repaired
+- because: the 0.8.4 entry had been inserted inside the Entry shape line
+- files: CHANGELOG.md (Entry shape line restored; C-20261205-1 moved between C-20261217-1 and C-20261204-2), RESEARCH.md (the second R-20261204-2 renumbered R-20261204-5)
+No entry's content changed.
 
 ### C-20261217-3 · 2026-12-17 · HANDOFF.md size cap in lint and the session-start hook (unreleased)
 - because: tokenwright R-20261217-5 (`tw.py startdocs` over 154 project HANDOFFs: 36 over ~8000 tokens, 9 over the 25000-token Read limit, ~0.89M tokens per full load); the 50-line budget misses files of few but very long lines
@@ -23,6 +23,11 @@ Version strings (v0.8.5), `#N` references and bare numbers of three or more digi
 - because: arXiv:2607.26637 (an unguarded reorganize pass of a markdown memory store silently drops facts; one keep-every-fact rule prevents it)
 - files: scripts/everlast.py (fact_tokens, preserve_check, cmd_preserve, _maintain_guard, cmd_maintain, parser), scripts/test_everlast.py (preserve checks), .claude-plugin/plugin.json
 `everlast.py preserve OLD NEW [--also ARCHIVE ...] [--min 1.0] [--json]` extracts IDs, dates, numbers with units, paths, link targets, URLs and code spans from OLD and exits 1 when any is missing from NEW and the archives, listing each. `maintain --apply` runs the same check over the doc set after its archive pass and restores every file on a loss unless `--allow-drop`. Measured on the evergreen LEARNINGS consolidation of 2026-10-14 (C-20261014-4): 7 of 302 facts dropped with no archive copy, undetected until now.
+
+### C-20261205-1 · 2026-12-05 · Plugin 0.8.4: shorter skill descriptions
+- because: user request (always-loaded descriptions were 707-1018 chars)
+- files: skills/everlast-capture, everlast-resume, everlast-setup, everlast-vault (SKILL.md frontmatter), .claude-plugin/plugin.json
+Descriptions cut from 3725 to 2137 chars (each under 600): secondary phrasings and the "refresh X / is X stale" tails go, since evergreen-refresh handles those for every unit; main triggers and the boundary clauses stay.
 
 ### C-20261204-2 · 2026-12-04 · Plugin 0.8.3: lint checks links in INDEX, HANDOFF and README
 - because: R-20261204-4

@@ -4,6 +4,11 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-1 · 2026-12-21 · Step 5 says what a home-folder import needs, and why the import line beats the user setting
+- because: R-20261221-1
+- files: SKILL.md (Step 5: the always-on pointer), RESEARCH.md (Current understanding, Open questions)
+- Excluded mode's `~/.claude/<project>.md` route loads nothing until the external-import dialog is accepted; the block in `CLAUDE.local.md` is now the preferred form. The `claude-md-and-agents-md` setting is named as per-person only. Suite re-run owed.
+
 ### C-20261023-1 · 2026-10-23 · Research refresh: the block Step 5 installs gained the code-wins rule; SKILL.md unchanged
 - because: R-20261023-1
 - files: RESEARCH.md (one finding), the plugin's templates/AGENTS.md.snippet (plugin C-20261023-1)

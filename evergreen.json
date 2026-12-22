@@ -14,8 +14,8 @@
   "topic": "how AI coding agents persist what they learn across sessions, models and tools: doc types that pay, two-tier user and project knowledge, privacy splitting, cross-tool packaging",
   "tier": "fast",
   "interval_days": 3,
-  "last_checked": "2026-12-18",
-  "next_due": "2026-12-21",
+  "last_checked": "2026-12-21",
+  "next_due": "2026-12-24",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -116,12 +116,18 @@
       "m": 0.2,
       "interval_after": 3,
       "note": "Vendor memory since 11-20: CC 2.1.347/348 MEMORY.md recall-only + CLAUDE_CONFIG_DIR breaking, Codex 0.179 external memory import, Copilot docs; confirms design; cost: searches 3 (+2 gh release scans) · fetches 3 · tool calls 14"
+    },
+    {
+      "date": "2026-12-21",
+      "m": 0.2,
+      "interval_after": 3,
+      "note": "Claude Code 2.1.354 memory warnings, StaleBench and Stratum; changelog header repaired; cost: searches 3 · fetches 9 · tool calls 8"
     }
   ],
   "counts": {
     "learnings": 3,
     "changes": 1,
-    "research": 17,
+    "research": 18,
     "tests": 5
   },
   "consolidate_every": 25,
