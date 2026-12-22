@@ -6,6 +6,14 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
+### L-014 · 2026-12-22 · A `git status` that a time limit kills leaves `.git/index.lock` behind (`status-takes-a-lock`)
+- Trigger: three empty locks in one vault within four hours of a busy night, on 2026-12-22; one from 2026-12-19 made 1,310 automatic syncs fail over two days, and only `.sync.log` said so. The advice since 2026-11-07 was to look for the lock and delete it by hand.
+- Hypothesis: `git status` takes the lock before it walks the folder, only to save the refreshed index. The hooks ran it with a limit of 5 seconds, and on a busy drive the limit killed it in the middle.
+- Rule: start read-only git calls with `GIT_OPTIONAL_LOCKS=0`, above all when a time limit can kill them. When the same lock has to be removed by hand twice, look for the program that leaves it.
+- Evidence: a trial repository with 9,000 files: the lock stayed in 9 of 25 killed runs, and in none of 25 with the variable set; `check_dead_lock` in scripts/test_everlast.py; https://git-scm.com/docs/git-status (Background refresh)
+- Scope: global
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-22
+
 ### L-013 · 2026-12-22 · A check for secrets must not repeat the secret it finds (`report-hides-what-it-found`)
 - Trigger: 2026-12-22, `everlast.py scan` on five made-up credentials printed all five in full, and so did `lint` and the refusals of `note`, `handoff` and `verify --failed`; the output of a check goes into the transcript or a CI log, so the check spread what it was built to stop.
 - Hypothesis: the match was printed so that a reader could find it, and nobody asked where the output goes. Kind, file, line and length are enough for finding it.

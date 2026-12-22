@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-2 · 2026-12-22 · Plugin 0.8.10: no dead git locks, and the vault sync clears one that is there
+- because: L-014
+- files: scripts/everlast.py (GIT_OPTIONAL_LOCKS, set_dead_lock_aside, cmd_vault_sync), scripts/test_everlast.py (check_dead_lock), skills/everlast-vault/SKILL.md (Sync), LEARNINGS.md, plugin.json, .claude-plugin/plugin.json
+Every git that the script starts runs with `GIT_OPTIONAL_LOCKS=0`, so a hook whose time limit kills `git status` no longer leaves `.git/index.lock` behind. `vault sync` renames an empty lock that is at least ten minutes old and says so; a fresh one, or one with content, is left alone.
+
 ### C-20261222-1 · 2026-12-22 · Plugin 0.8.9: reports never repeat a credential; what a stale convention costs; install notes corrected
 - because: a trial of `scan` on made-up keys printed them in full; R-20261222-2, R-20261222-3; everlast-vault R-20261222-1 and R-20261222-2
 - files: scripts/everlast.py (shown_match, privacy_hits, hits_text, cmd_scan, lint_root), scripts/test_everlast.py (check_scan_masks_secrets), protocol/PRIVACY.md (The scan), protocol/DOC-TYPES.md (evidence table, Prune pass), protocol/PORTABILITY.md (The two repositories, Per tool, The always-on pointer), .claude-plugin/plugin.json, plugin.json, the four skills (own changelogs)

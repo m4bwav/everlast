@@ -355,6 +355,11 @@ def load_json(path, default):
 # when the parent has none, which is the case for the detached SessionEnd sync. Evergreen does the same.
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 
+# `git status` takes .git/index.lock only to save a refreshed index. A time limit that kills it (5 s in a hook) leaves the
+# empty lock behind, and then every later commit fails (L-014). No git started from here takes a lock it does not need.
+os.environ.setdefault("GIT_OPTIONAL_LOCKS", "0")
+STALE_LOCK_MINUTES = 10
+
 
 def run(cmd, cwd=None, timeout=60):
     try:
@@ -373,6 +378,23 @@ def status_lines(cwd, pathspec=None):
     except Exception:
         return None
     return [ln for ln in out.stdout.splitlines() if len(ln) > 3] if out.returncode == 0 else None
+
+
+def set_dead_lock_aside(repo):
+    """A git that was killed can leave an empty index.lock, which blocks every later commit. A living git fills the file
+    within moments, so an empty one that is ten minutes old has no owner. It is renamed, not deleted, and the rename
+    fails on Windows while a program has it open. Returns what was done, or None."""
+    rc, gitdir, _ = run(["git", "rev-parse", "--absolute-git-dir"], cwd=repo, timeout=10)
+    lock = os.path.join(gitdir, "index.lock")
+    try:
+        st = os.stat(lock)
+        minutes = (dt.datetime.now().timestamp() - st.st_mtime) / 60
+        if rc != 0 or st.st_size or minutes < STALE_LOCK_MINUTES:
+            return None
+        os.rename(lock, lock + dt.datetime.now().strftime(".dead-%Y%m%d-%H%M%S"))
+    except OSError:
+        return None
+    return f"set aside an empty index.lock, {minutes:.0f} minutes old, left by a git that was killed"
 
 
 def author_email(cwd):
@@ -2834,6 +2856,9 @@ def cmd_vault_sync(a):
         log = open(os.path.join(v, ".sync.log"), "ab")
         subprocess.Popen(args, cwd=v, stdout=log, stderr=log, stdin=subprocess.DEVNULL, creationflags=flags, start_new_session=(os.name != "nt"))
         return
+    aside = set_dead_lock_aside(v)
+    if aside:
+        print(f"[{dt.datetime.now():%Y-%m-%d %H:%M}] {aside}")
     dirty, remote, _, _ = vault_git_state(v)
     if a.if_changed and not dirty:
         rc, _, _ = run(["git", "rev-list", "--count", "@{upstream}..HEAD"], cwd=v) if remote else (1, "", "")
