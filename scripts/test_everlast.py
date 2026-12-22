@@ -203,6 +203,7 @@ def main():
         check_050(tmp, env)
         check_scan_key_shapes(tmp, env)
         check_scan_masks_secrets(tmp, env)
+        check_dead_lock(tmp, env)
         check_hidden(tmp, env)
         check_where(tmp, env)
         print("all checks passed")
@@ -370,6 +371,32 @@ def check_scan_key_shapes(tmp, env):
     hits = {h["file"] for h in json.loads(out[out.index("["):])}
     check(hits == set(samples) - clean, "scan catches new key shapes, prefixed key names (AWS_SECRET_ACCESS_KEY) and "
           "a password in prose, not npm config names, tokenizer settings or prose about passwords", out)
+
+
+def check_dead_lock(tmp, env):
+    """An empty index.lock left by a killed git blocked every vault sync until someone looked into .sync.log (L-014)."""
+    probe = "import sys; sys.path.insert(0, sys.argv[1]); import everlast; print(everlast.run([sys.executable, '-c', 'import os; print(os.environ.get(\\'GIT_OPTIONAL_LOCKS\\'))'])[1])"
+    p = subprocess.run([PY, "-c", probe, os.path.dirname(SCRIPT)], capture_output=True, text=True, env={k: v for k, v in env.items() if k != "GIT_OPTIONAL_LOCKS"})
+    check(p.stdout.strip() == "0", "git started by the script takes no optional lock", p.stdout + p.stderr)
+    v = os.path.join(tmp, "lock-vault")
+    e = dict(env, EVERLAST_VAULT=v)
+    run("vault", "init", "--owner", "Tester", env=e)
+    git = lambda *a: subprocess.run(["git", "-C", v, *a], capture_output=True, text=True).stdout.strip()
+    lock, gitdir = os.path.join(v, ".git", "index.lock"), os.path.join(v, ".git")
+    commits = lambda: int(git("rev-list", "--count", "HEAD") or 0)
+    before = commits()
+    write_file(os.path.join(v, "user", "extra.md"), "# Extra\n")
+    for name, text, age in (("a fresh lock", "", 60), ("a lock with content", "DIRC", 86400)):
+        write_file(lock, text)
+        os.utime(lock, (os.path.getmtime(lock) - age,) * 2)
+        rc, out = run("vault", "sync", env=e)
+        check(os.path.exists(lock) and "set aside" not in out and commits() == before, f"{name} is left alone", out)
+        os.remove(lock)
+    write_file(lock, "")
+    os.utime(lock, (os.path.getmtime(lock) - 1200,) * 2)
+    rc, out = run("vault", "sync", env=e)
+    check("set aside an empty index.lock, 20 minutes old" in out and "commit: ok" in out and not os.path.exists(lock), "vault sync sets a dead lock aside and commits", out)
+    check(len([n for n in os.listdir(gitdir) if n.startswith("index.lock.dead-")]) == 1 and commits() == before + 1, "the dead lock is kept under another name")
 
 
 def check_scan_masks_secrets(tmp, env):
