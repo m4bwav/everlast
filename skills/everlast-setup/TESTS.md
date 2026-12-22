@@ -8,6 +8,12 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261221-1 · 2026-12-21 · `evergreen.py worth --ab` (headless `claude -p`, fresh temp folder per run, Sonnet 5.5) · Windows 11, Claude Code · 3/3
+- outcome-excluded-pointer: 3/3 with the skill installed and 3/3 without, and the skill never loaded. Redundant: the case shows no gain from the skill.
+- not covered: the other cases were not re-run.
+- caveat: the no-skill arm still loads the user-level instructions of the machine, so a baseline here is not perfectly clean.
+- led to: none
+
 ### T-20261011-1 · 2026-10-11 · claude plugin eval 2.1.281 `--ablation none` (trigger, decoy) · dev-machine, Windows 11 native · 4/4
 - Regression run after the plugin's 2026-10-11 refresh (0.6.4), from a worktree of origin/master. Cases exported from this skill's evals.json by `evergreen.py eval-export --out evals/everlast-setup` (plugin eval refuses an eval dir inside skills/), three runs per case, with-plugin arm only (no baseline arm, to hold cost).
 - trigger-1, trigger-2: invoked 6/6 ($0.62). decoy-1, decoy-2: invoked 0/6 ($0.36).
