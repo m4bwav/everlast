@@ -3,7 +3,9 @@ title: Cross-platform audit and research pass before the public release
 kind: solution
 status: active
 date: 2026-09-17
-verified: 2026-09-17
+verified: 2026-12-22
+stale_after: 2027-03-22
+proof_count: 1
 tags: [portability, research, release]
 agent: claude-code
 ---

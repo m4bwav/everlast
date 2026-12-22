@@ -6,6 +6,14 @@ Write an entry the moment a real signal happens: a user correction, the same err
 
 ## Active
 
+### L-013 · 2026-12-22 · A check for secrets must not repeat the secret it finds (`report-hides-what-it-found`)
+- Trigger: 2026-12-22, `everlast.py scan` on five made-up credentials printed all five in full, and so did `lint` and the refusals of `note`, `handoff` and `verify --failed`; the output of a check goes into the transcript or a CI log, so the check spread what it was built to stop.
+- Hypothesis: the match was printed so that a reader could find it, and nobody asked where the output goes. Kind, file, line and length are enough for finding it.
+- Rule: every report on credentials shows kind, file:line and length, never the value; test it by searching each command's whole output for each planted secret.
+- Evidence: C-20261222-1, T-20261222-1, `check_scan_masks_secrets` in scripts/test_everlast.py
+- Scope: skill
+- Status: active · helpful 0 · harmful 0 · last_confirmed 2026-12-22
+
 ### L-012 · 2026-11-27 · Second copies of the same lesson pile up unless writing warns
 - Trigger: harvest improvements chain item 10: captures added a new entry on a topic an older entry already held, worded differently, so later searches returned both.
 - Hypothesis: a title-word share check after the tier search catches most restatements without blocking a genuinely new topic.

@@ -48,6 +48,13 @@ Best sources (primary first): code.claude.com/docs, docs.github.com (Copilot CLI
 
 ## Findings log
 
+### R-20261222-1 · 2026-12-22 · Subject: check the conventions of an existing instruction file; nested AGENTS.md still misses writes
+- Summary: everlast-protocol:R-20261222-2 (2612.33355): what misleads agents is a stale convention in `AGENTS.md`, and a sentence giving the code precedence showed no effect in that test, so setup looks at an adopted file once. anthropics/claude-code#98796 (open): on 2.1.353 a nested `AGENTS.md` loads when a file in its folder is read (3 of 3) but not when a new file is only written there (0 of 3); a `CLAUDE.md` linked to it loads on both (2 of 2). ctxlint 0.31.3 (12-22) is a small release. Practice: nothing dated after 12-21.
+- Track: subject, tooling, practice, testing
+- Sources: https://arxiv.org/abs/2612.33355, https://github.com/anthropics/claude-code/issues/98796, https://github.com/YawLabs/ctxlint/releases
+- Magnitude: 0.25
+- Applied: C-20261222-1; protocol/PORTABILITY.md (The always-on pointer)
+
 ### R-20261221-1 · 2026-12-21 · Subject: the read-both setting is documented; external imports need an approval
 - Summary: Settles the setting left unconfirmed on 2026-11-15. The Claude Code memory page documents Project instructions in `/config` (or `pluginConfigs` under `cc-plugin-agents-md@builtin`, option `instructionFiles`) with `claude-md-or-agents-md` (default), `claude-md-and-agents-md`, `claude-md` and `managed-only`; it is read from user, `--settings` or managed settings and ignored in project and local ones, so a repository cannot carry it and the `@AGENTS.md` line stays. The same page says an import that resolves outside the working directory loads only after an approval dialog in an interactive terminal session, and a decline is permanent. Step 5's home-folder import in excluded mode depends on that and did not say so. Claude Code 2.1.354 (12-21) also fixed the dialog never appearing for an import through a link to a folder outside the project (issue 113267), and now leaves some links that lead outside the project out of @-mentions unless a `Read` allow rule covers the target. Whether that covers a Windows junction such as excluded mode's `ai-docs/` was not tested. Open issue 98796: a nested `AGENTS.md` does not load when a file beside it is @-mentioned.
 - Track: subject

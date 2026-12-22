@@ -8,6 +8,10 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-1 · 2026-12-22 · no model run · dev-machine · 0/0
+- One sentence was added in Step 2. The description is unchanged, so the trigger cases still stand; a run of the suite is owed.
+- led to: none
+
 ### T-20261221-1 · 2026-12-21 · `evergreen.py worth --ab` (headless `claude -p`, fresh temp folder per run, Sonnet 5.5) · Windows 11, Claude Code · 3/3
 - outcome-excluded-pointer: 3/3 with the skill installed and 3/3 without, and the skill never loaded. Redundant: the case shows no gain from the skill.
 - not covered: the other cases were not re-run.

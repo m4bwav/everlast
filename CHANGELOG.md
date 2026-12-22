@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Plugin 0.8.9: reports never repeat a credential; what a stale convention costs; install notes corrected
+- because: a trial of `scan` on made-up keys printed them in full; R-20261222-2, R-20261222-3; everlast-vault R-20261222-1 and R-20261222-2
+- files: scripts/everlast.py (shown_match, privacy_hits, hits_text, cmd_scan, lint_root), scripts/test_everlast.py (check_scan_masks_secrets), protocol/PRIVACY.md (The scan), protocol/DOC-TYPES.md (evidence table, Prune pass), protocol/PORTABILITY.md (The two repositories, Per tool, The always-on pointer), .claude-plugin/plugin.json, plugin.json, the four skills (own changelogs)
+`scan`, `lint`, and the refusals of `note`, `handoff` and `verify --failed` now show a credential's kind, line and length, plus the first four characters of a long one. `scan` prints `file:line`; its JSON gained `line`, and the hidden-text label no longer carries the line number. Also carries the Codex size check merged as #63 (R-20261222-1).
+
 ### C-20261221-3 · 2026-12-21 · Plugin 0.8.8: the benchmark reports contamination@5; the root manifest's version is current again
 - because: R-20261221-2, T-20261221-1; the root `plugin.json`, which Copilot and other Agent Plugins hosts read, had stayed at 0.6.5 since 2026-10-17
 - files: scripts/bench_everlast.py (staleness), scripts/test_everlast.py, bench/README.md, README.md (Benchmark), RESEARCH.md (R-20261221-2 corrected), plugin.json, .claude-plugin/plugin.json, AGENTS.md (Rules)
@@ -20,7 +25,7 @@ Carries both, and the 2026-12-18 and 2026-12-21 research refreshes.
 No entry's content changed.
 
 ### C-20261217-3 · 2026-12-17 · HANDOFF.md size cap in lint and the session-start hook
-- because: tokenwright R-20261217-5 (`tw.py startdocs` over 154 project HANDOFFs: 36 over ~8000 tokens, 9 over the 25000-token Read limit, ~0.89M tokens per full load); the 50-line budget misses files of few but very long lines
+- because: tokenwright:R-20261217-5 (`tw.py startdocs` over 154 project HANDOFFs: 36 over ~8000 tokens, 9 over the 25000-token Read limit, ~0.89M tokens per full load); the 50-line budget misses files of few but very long lines
 - files: scripts/everlast.py (`lint_root`, SessionStart hook), scripts/test_everlast.py (`check_handoff_size_cap`)
 `lint` now reports a budget finding when HANDOFF.md is over 32000 characters (~8000 tokens), and the SessionStart hook cuts its printed HANDOFF at the same size with a note to read the rest by range and trim it.
 
@@ -32,7 +37,7 @@ Version strings (v0.8.5), `#N` references and bare numbers of three or more digi
 ### C-20261217-1 · 2026-12-17 · Plugin 0.8.5: `preserve` keep-every-fact check, guarding `maintain --apply`
 - because: arXiv:2607.26637 (an unguarded reorganize pass of a markdown memory store silently drops facts; one keep-every-fact rule prevents it)
 - files: scripts/everlast.py (fact_tokens, preserve_check, cmd_preserve, _maintain_guard, cmd_maintain, parser), scripts/test_everlast.py (preserve checks), .claude-plugin/plugin.json
-`everlast.py preserve OLD NEW [--also ARCHIVE ...] [--min 1.0] [--json]` extracts IDs, dates, numbers with units, paths, link targets, URLs and code spans from OLD and exits 1 when any is missing from NEW and the archives, listing each. `maintain --apply` runs the same check over the doc set after its archive pass and restores every file on a loss unless `--allow-drop`. Measured on the evergreen LEARNINGS consolidation of 2026-10-14 (C-20261014-4): 7 of 302 facts dropped with no archive copy, undetected until now.
+`everlast.py preserve OLD NEW [--also ARCHIVE ...] [--min 1.0] [--json]` extracts IDs, dates, numbers with units, paths, link targets, URLs and code spans from OLD and exits 1 when any is missing from NEW and the archives, listing each. `maintain --apply` runs the same check over the doc set after its archive pass and restores every file on a loss unless `--allow-drop`. Measured on the evergreen LEARNINGS consolidation of 2026-10-14 (evergreen:C-20261014-4): 7 of 302 facts dropped with no archive copy, undetected until now.
 
 ### C-20261205-1 · 2026-12-05 · Plugin 0.8.4: shorter skill descriptions
 - because: user request (always-loaded descriptions were 707-1018 chars)

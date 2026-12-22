@@ -3,7 +3,9 @@ title: Console windows flash at session end on Windows: detached git needs CREAT
 kind: solution
 status: active
 date: 2026-09-20
-verified: 2026-09-20
+verified: 2026-12-22
+stale_after: 2027-03-22
+proof_count: 1
 tags: [windows, hooks, subprocess]
 summary: Read when console windows pop up on Windows at session end, or before adding any subprocess call to a hook path
 ---

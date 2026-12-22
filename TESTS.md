@@ -10,6 +10,12 @@ Harness notes (2026-10-11, R-20261011-3): the judge stays pinned to `sonnet` (th
 
 ## Runs
 
+### T-20261222-1 · 2026-12-22 · `python scripts/test_everlast.py`, plus trials of two outside tools (no model) · dev-machine, Windows 11 native · 204/204 checks
+- New `check_scan_masks_secrets`: six planted credentials searched for in the whole output of `scan`, `scan --json`, `lint` and the refusals of `note`, `handoff` and `verify --failed`; line numbers compared with the file. Three deliberate faults (print the match, always line 1, forget the frontmatter's lines) each failed it.
+- Betterleaks 2.0.3 on five of them: `fs` found the three provider keys, everlast's scan all five; `dir` is gone. `npx skills@1.11.0` and `@1.12.1` installed the four skills into an empty home folder.
+- Not run: the model-graded suites (descriptions unchanged; owed for capture, resume and vault, whose text changed).
+- led to: L-013, C-20261222-1; everlast-vault C-20261222-1
+
 ### T-20261221-1 · 2026-12-21 · `python scripts/bench_everlast.py` and `python scripts/test_everlast.py` (no model) · dev-machine, Windows 11 native · 170/170 checks
 - First contamination@5 score, on the six stale probes (index scan / search): current@5 6/6 and 6/6; both entries in the top five 6/6 and 6/6; the out-of-date one without a flag 0/6 and 0/6. The older scores did not move (search Recall@3 0.93, MRR 0.92; 33 of 33 out-of-date hits flagged). Six probes written by the same team: a floor against a change that drops a flag, not a measure of readers.
 - led to: C-20261221-3

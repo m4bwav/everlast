@@ -1,7 +1,7 @@
 ---
 title: Everlast rollout
 kind: plan
-status: active
+status: done
 date: 2026-09-13
 verified: 2026-09-13
 tags: [rollout]
@@ -31,4 +31,4 @@ Everlast installed and in daily use on every machine and agent product the user 
 - Should the user-tier HANDOFF.md (what the user is doing across projects) be printed at session start too? Not yet; watch whether it gets written.
 
 ## Next single action
-Install on the work laptop with `templates/INSTALL-PROMPT.txt` and register one work repo in excluded mode.
+None. Closed 2026-12-22: the plugin is public, released by tag and tested on three systems; the open suite runs are in HANDOFF.md, encryption and an off-git backup stay deferred by decision.

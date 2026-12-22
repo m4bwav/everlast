@@ -39,7 +39,7 @@ Ask in one line listing the entries: "Two entries name people or internal hosts;
 
 ## The scan
 
-`everlast.py scan <repo>` and the write-time gate look for: email addresses; API tokens (`sk-`, `ghp_`, `xox`, `AKIA` and friends); assignments like `password=` or `token:`; bearer tokens; private-key blocks; `@handles`; phone numbers; people by role; words that signal opinions about people or politics; every regex in `<vault>/config/redact.txt`. It is a net, not a judge: a clean scan does not make an entry safe, and a hit is a prompt to think, not a verdict. Add every coworker, customer, internal host and codename to `redact.txt` the first time it comes up.
+`everlast.py scan <repo>` and the write-time gate look for: email addresses; API tokens (`sk-`, `ghp_`, `xox`, `AKIA` and friends); assignments like `password=` or `token:`; bearer tokens; private-key blocks; `@handles`; phone numbers; people by role; words that signal opinions about people or politics; every regex in `<vault>/config/redact.txt`. Its reports give a credential's kind, line and length, never the value, because they end up in transcripts and CI logs. It is a net, not a judge: a clean scan does not make an entry safe, and a hit is a prompt to think, not a verdict. Add every coworker, customer, internal host and codename to `redact.txt` the first time it comes up.
 
 ## Hidden text
 

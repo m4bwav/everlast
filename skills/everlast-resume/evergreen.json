@@ -12,10 +12,10 @@
   "protocol": "plugin",
   "source": null,
   "topic": "how agents retrieve and consolidate prior session knowledge from repo docs (progressive disclosure, index-first loading, memory consolidation passes)",
-  "tier": "fast",
-  "interval_days": 7.81,
-  "last_checked": "2026-12-18",
-  "next_due": "2026-12-26",
+  "tier": "moderate",
+  "interval_days": 14,
+  "last_checked": "2026-12-22",
+  "next_due": "2027-01-05",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -80,12 +80,18 @@
       "m": 0.1,
       "interval_after": 7.81,
       "note": "Quiet, shared pass with plugin (R-20261218-1); cost: searches 0 · fetches 0 · tool calls 1"
+    },
+    {
+      "date": "2026-12-22",
+      "m": 0.2,
+      "interval_after": 7.81,
+      "note": "the code-wins sentence is contested; look at one use in the code"
     }
   ],
   "counts": {
     "learnings": 0,
     "changes": 2,
-    "research": 9,
+    "research": 10,
     "tests": 6
   },
   "consolidate_every": 25,

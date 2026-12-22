@@ -8,6 +8,10 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-1 · 2026-12-22 · no model run · dev-machine · 0/0
+- One sentence was added in Step 3. The description is unchanged, so the trigger cases still stand; a run of the suite is owed.
+- led to: none
+
 ### T-20261023-1 · 2026-10-23 · claude plugin eval 2.1.281 `--ablation none` (trigger, decoy) · dev-machine, Windows 11 native · 7/7
 - Run on branch refresh/2026-10-23 after the Step 3 edit (C-20261023-1; description unchanged), cases from `evals/everlast-resume`, three runs per case, with-plugin arm only, `-j 3`: 7/7 (75 s, $1.85).
 - trigger-1 to trigger-4 invoked the skill in every run; decoy-1 to decoy-3 never did. Action and outcome cases not run (they grant Bash; native Windows has no sandbox for them). `evergreen.py worth --against HEAD`: +129 tokens, specific.

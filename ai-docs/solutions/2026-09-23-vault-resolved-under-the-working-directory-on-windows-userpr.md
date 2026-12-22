@@ -3,8 +3,9 @@ title: "Vault resolved under the working directory on Windows: %USERPROFILE% was
 kind: solution
 status: active
 date: 2026-09-23
-verified: 2026-09-23
-stale_after: 2026-12-22
+verified: 2026-12-22
+proof_count: 1
+stale_after: 2027-03-22
 tags: [windows, vault, config]
 aliases: [vault missing, expandvars, "%USERPROFILE%\\everlast-vault (missing)"]
 summary: read when vault where prints a path holding %USERPROFILE% or $HOME, or a fresh Windows install says the vault is missing

@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Install and scan notes corrected
+- because: R-20261222-1, R-20261222-2, R-20261222-3
+- files: SKILL.md (Privacy scan; A new machine or a new agent product, steps 1 to 4; Later), RESEARCH.md
+- The repository is named `m4bwav/everlast` (the old text sent people to `everlast-protocol`, which is not public). The Desktop app loads a local clone in place, so its cache workaround is gone. Betterleaks 2 gets `fs --redact` and a warning about `-v`. The skills CLI is pinned to 1.11.0, tested. The age note names post-quantum keys.
+- The unit is on tier `moderate` now (14 days): its own text changed once or twice in two months, and the plugin's unit, still `fast`, reads the same news in between.
+
 ### C-20261107-1 · 2026-11-07 · Install notes: cloud hooks, sync limits, Cursor roots, skills pin
 - because: R-20261107-1
 - files: SKILL.md (install steps 3 and 4)

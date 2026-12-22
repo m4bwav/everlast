@@ -12,17 +12,17 @@
   "protocol": "plugin",
   "source": null,
   "topic": "repository layouts, instruction-file conventions and hooks for AI-agent documentation",
-  "tier": "fast",
-  "interval_days": 3,
-  "last_checked": "2026-12-21",
-  "next_due": "2026-12-25",
+  "tier": "moderate",
+  "interval_days": 14,
+  "last_checked": "2026-12-22",
+  "next_due": "2027-01-05",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
   "events": [],
   "streak": {
     "quiet": 0,
-    "pinned_min": 1,
+    "pinned_min": 0,
     "pinned_max": 0,
     "vau_quiet": 0
   },
@@ -80,12 +80,18 @@
       "m": 0.3,
       "interval_after": 3,
       "note": "read-both setting confirmed as per-user; external-import approval added to Step 5; cost: searches 0 (shared) · fetches 2 · tool calls 2"
+    },
+    {
+      "date": "2026-12-22",
+      "m": 0.25,
+      "interval_after": 3,
+      "note": "check the conventions of an adopted instruction file; nested AGENTS.md misses writes (#98796)"
     }
   ],
   "counts": {
     "learnings": 1,
     "changes": 1,
-    "research": 9,
+    "research": 10,
     "tests": 4
   },
   "consolidate_every": 25,

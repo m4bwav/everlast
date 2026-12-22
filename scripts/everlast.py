@@ -888,18 +888,40 @@ def strip_private_blocks(text):
     return (PRIVATE_BLOCK.sub("", text) if n else text), n
 
 
+SECRET_LABELS = {"API token", "AWS access key", "Google API key", "credential assignment", "credential in prose", "bearer token"}
+SECRET_LEAD = re.compile(r"""(?is)(.*?(?:[:=]|\b(?:is|was|bearer)\s)\s*["'`]?)(\S+)$""")
+
+
+def shown_match(label, found):
+    """What a report prints of a match. Reports end up in a transcript or a CI log, so a credential is never repeated
+    there: its kind, line and length are enough to find it, plus the first four characters of a long one (its public
+    prefix, such as `ghp_`). Names and addresses stay readable, because the reader has to judge them."""
+    if label not in SECRET_LABELS:
+        return found[:40]
+    lead, value = "", found
+    if label.startswith("credential") or label == "bearer token":
+        m = SECRET_LEAD.match(found)
+        lead, value = m.groups() if m else ("", found)
+    return f"{lead[-40:]}{value[:4] if len(value) >= 20 else ''}... {len(value)} characters"
+
+
 def privacy_hits(text, redact):
+    """(label, what to print of the match, line) for each hit, pattern by pattern."""
     hits = []
     for pat, label in PRIVACY_PATTERNS:
         for m in re.finditer(pat, text):
-            hits.append((label, m.group(0)[:40]))
+            hits.append((label, shown_match(label, m.group(0)), text.count("\n", 0, m.start()) + 1))
     for pat in redact:
         try:
             for m in re.finditer(pat, text, re.I):
-                hits.append(("redact list", m.group(0)[:40]))
+                hits.append(("redact list", m.group(0)[:40], text.count("\n", 0, m.start()) + 1))
         except re.error:
             continue
     return hits
+
+
+def hits_text(hits, limit=5):
+    return "; ".join(f"{label} ({shown})" for label, shown, _ in hits[:limit])
 
 
 def redact_list():
@@ -1109,7 +1131,7 @@ def cmd_note(a):
     if not (a.private or a.user) and not a.allow_private:
         hits = privacy_hits("\n".join([a.title, a.summary or ""] + aliases + [body]), redact_list())
         if hits:
-            fail("privacy scan flagged this entry for the repo-safe root: " + "; ".join(f"{l} ({s})" for l, s in hits[:5])
+            fail("privacy scan flagged this entry for the repo-safe root: " + hits_text(hits)
                  + ". Write it with --private (sidecar), or --allow-private if the reviewer decided it is safe.")
     for p, share in near_duplicate_titles(root, a.title):
         note(f"  near duplicate: {p} shares {share:.0%} of its title words; update that entry (keep its file) instead "
@@ -1187,7 +1209,7 @@ def cmd_handoff(a):
     if not (a.private or a.user) and not a.allow_private:
         hits = privacy_hits(body, redact_list())
         if hits:
-            fail("privacy scan flagged the handoff for the repo-safe root: " + "; ".join(f"{l} ({s})" for l, s in hits[:5])
+            fail("privacy scan flagged the handoff for the repo-safe root: " + hits_text(hits)
                  + ". Move those lines to a --private entry, or pass --allow-private.")
     n = len(body.splitlines())
     write(os.path.join(root, "HANDOFF.md"), body if body.startswith("# ") else "# Handoff\n\n" + body)
@@ -1527,7 +1549,7 @@ def cmd_verify(a):
         if not in_vault(root) and not a.allow_private:
             hits = privacy_hits(what, redact_list())
             if hits:
-                fail("privacy scan flagged the note for a repo-safe entry: " + "; ".join(f"{l} ({s})" for l, s in hits[:5])
+                fail("privacy scan flagged the note for a repo-safe entry: " + hits_text(hits)
                      + ". Say it without the name or credential, or pass --allow-private if a reviewer decided it is safe.")
         text = add_to_section(text, "Verified by", f"Recheck failed {d}: {what}")
         write(path, set_fields(text, {"stale_after": d}))
@@ -1719,10 +1741,12 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
                     contradictions.add(pair)
                     other = os.path.relpath(tp, root).replace("\\", "/")
                     warn("contradiction", f"open contradiction: {rel} <-> {other} (both active: supersede one, or relabel the link `see also` once both are shown to hold)")
+        whole = read(os.path.join(root, rel))
         if scan:
-            for label, snippet in privacy_hits(body, redact)[:3]:
-                warn("privacy", f"{rel}: privacy: {label} ({snippet}); move to the private sidecar (--private) or redact")
-        for ln, what, ctx in hidden_summary(hidden_hits(read(os.path.join(root, rel)))):   # every tier: this is injection, not privacy
+            above = whole[:-len(body)].count("\n") if body and whole.endswith(body) else 0   # the frontmatter's lines
+            for label, shown, ln in privacy_hits(body, redact)[:3]:
+                warn("privacy", f"{rel}:{above + ln}: privacy: {label} ({shown}); move to the private sidecar (--private) or redact")
+        for ln, what, ctx in hidden_summary(hidden_hits(whole)):   # every tier: this is injection, not privacy
             warn("hidden", f"{rel}:{ln}: hidden text: {what}: {ctx}")
             hidden_here = True
     for name in ("HANDOFF.md", "INDEX.md", "log.md", "PROFILE.md", "ENVIRONMENTS.md", "README.md"):
@@ -1828,10 +1852,10 @@ def cmd_scan(a):
     for f in files:
         rel = os.path.relpath(f, target if os.path.isdir(target) else os.path.dirname(target))
         text = read(f)
-        for label, snippet in privacy_hits(text, redact):
-            found.append({"file": rel, "label": label, "match": snippet})
+        for label, shown, ln in privacy_hits(text, redact):
+            found.append({"file": rel, "line": ln, "label": label, "match": shown})
         for ln, what, ctx in hidden_summary(hidden_hits(text)):
-            found.append({"file": rel, "label": f"hidden text, line {ln}: {what}", "match": ctx})
+            found.append({"file": rel, "line": ln, "label": f"hidden text: {what}", "match": ctx})
     if a.json:
         print(json.dumps(found, indent=2))
         return
@@ -1840,7 +1864,7 @@ def cmd_scan(a):
         return
     print(f"scan: {len(found)} hit(s) in {target}")
     for h in found:
-        print(f"  - {h['file']}: {h['label']} ({h['match']})")
+        print(f"  - {h['file']}:{h['line']}: {h['label']} ({h['match']})")
     if STRICT:
         sys.exit(1)
 

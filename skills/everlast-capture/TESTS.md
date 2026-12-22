@@ -10,6 +10,10 @@ Case added 2026-09-22 and not yet run: selectivity-1 (at most two entries from a
 
 ## Runs
 
+### T-20261222-1 · 2026-12-22 · no model run · dev-machine · 0/0
+- Three sentences were added in Steps 3 and 5. The description is unchanged, so the trigger cases still stand; a run of the suite is owed.
+- led to: none
+
 ### T-20261017-1 · 2026-10-17 · claude plugin eval 2.1.281 `--ablation none` (trigger, decoy) · dev-machine, Windows 11 native · 5/5
 - Refresh-day regression run on branch refresh/2026-10-17 (SKILL.md unchanged), cases from `evals/everlast-capture` (exported earlier by `evergreen.py eval-export`), three runs per case, with-plugin arm only, `-j 3`; 65 s, $1.47.
 - trigger-1 to trigger-3 invoked the skill in every run; decoy-1 and decoy-2 never did. Action and outcome cases not run (they grant Bash; native Windows has no sandbox for them).

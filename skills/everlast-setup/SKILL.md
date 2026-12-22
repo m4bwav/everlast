@@ -19,7 +19,7 @@ Read `evergreen.json` next to this file. If `verify_at_use` is true, re-check th
 
 ## Step 2: read what the repo already has
 
-Look at the root for `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `CODEMAP.md`, `docs/`, `ai-docs/`, `.claude/rules/`, and any `docs/solutions` or `docs/plans` (Every's compound-engineering layout). Repo conventions win: a repo already running compound-engineering keeps `docs/solutions/` as its root (`--root docs`); say so.
+Look at the root for `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `CODEMAP.md`, `docs/`, `ai-docs/`, `.claude/rules/`, and any `docs/solutions` or `docs/plans` (Every's compound-engineering layout). An `AGENTS.md` or `CLAUDE.md` that states conventions (which exception is raised, how keys are named) is worth one check against the code now: agents follow a stale one silently, and one sentence telling them to trust the code did not measurably help (arXiv 2612.33355). Report what no longer matches; correct it when the user agrees. Repo conventions win: a repo already running compound-engineering keeps `docs/solutions/` as its root (`--root docs`); say so.
 
 ## Step 3: choose the mode and the sync (ask once)
 

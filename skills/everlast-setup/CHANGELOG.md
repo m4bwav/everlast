@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Step 2 checks the conventions an adopted instruction file states
+- because: R-20261222-1
+- files: SKILL.md (Step 2)
+- One check against the code, reported to the user, changed only with their agreement.
+- The unit is on tier `moderate` now (14 days): its own text changed once or twice in two months, and the plugin's unit, still `fast`, reads the same news in between.
+
 ### C-20261221-1 · 2026-12-21 · Step 5 says what a home-folder import needs, and why the import line beats the user setting
 - because: R-20261221-1
 - files: SKILL.md (Step 5: the always-on pointer), RESEARCH.md (Current understanding, Open questions)
