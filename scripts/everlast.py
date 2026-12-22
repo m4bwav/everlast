@@ -30,7 +30,9 @@ Commands
                   [--body-file F | --stdin] [--supersedes PATH] [--private | --user]
   handoff  <repo> (--body-file F | --stdin) [--private | --user]   replace HANDOFF.md
   index    <repo> [--private | --user]         rebuild INDEX.md (an entry past its stale_after shows "(recheck due)")
-  lint     <repo> [--stale-days N] [--all]     budgets, headings, dead paths and links, stale, typed Related, stamps, privacy
+  lint     <repo> [--stale-days N] [--all]     budgets, headings, dead paths and links, stale, typed Related, stamps, privacy;
+                                               a path or link that git moved or deleted names the commit and the new place, in
+                                               AGENTS.md, CLAUDE.md and HANDOFF.md too (history check: idea of arXiv 2608.03734)
                                                (top-file link check adapted from github/awesome-copilot (MIT), harvest ac-docs-sync-audit:
                                                https://github.com/github/awesome-copilot/tree/main/skills/docs-sync-audit)
   search   "<query>" [<repo>] [--private] [--user] [--all] [-n 5] [--json]   BM25 over title, aliases, tags, summary, body
@@ -361,9 +363,9 @@ os.environ.setdefault("GIT_OPTIONAL_LOCKS", "0")
 STALE_LOCK_MINUTES = 10
 
 
-def run(cmd, cwd=None, timeout=60):
+def run(cmd, cwd=None, timeout=60, data=None):
     try:
-        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, creationflags=NO_WINDOW)
+        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, creationflags=NO_WINDOW, input=data)
         return out.returncode, (out.stdout or "").strip(), (out.stderr or "").strip()
     except Exception as e:
         return 1, "", str(e)
@@ -1426,6 +1428,97 @@ def cited_paths(body, repo, root, rel):
     return out
 
 
+def departures(repo):
+    """What git can tell of cited paths that are not on disk: (gone, ends, modules). gone is {path: (when, new path or "")} for every
+    file it once had at a path and no longer has there, moves that are not committed yet included; ends is {end of a tracked path:
+    the path}; modules are the submodules' folders. None when the history cannot tell: no git, no commit, a shallow clone, or git
+    too slow. Idea: arXiv 2608.03734: most names in comments that match no code never did, so the history tells drift from noise."""
+    git, what = ["git", "-c", "core.quotepath=off"], ["-M", "--no-rename-empty", "--diff-filter=DR", "--name-status", "--relative"]
+    rc, shallow, _ = run(git + ["rev-parse", "--is-shallow-repository"], cwd=repo, timeout=10)
+    if rc != 0 or shallow != "false":
+        return None
+    rc, log, _ = run(git + ["log", *what, "--format=%x01on %ad (%h)", "--date=short", "HEAD"], cwd=repo, timeout=30)
+    if rc != 0:
+        return None
+    gone, ends, modules = {}, {}, []
+    when = unsaved = "in a change that is not committed"
+    for line in (run(git + ["diff", *what, "HEAD"], cwd=repo, timeout=30)[1] + "\n" + log).splitlines():  # newest first
+        if line.startswith("\x01"):
+            when = line[1:]
+        elif "\t" in line:
+            old, _, new = line.split("\t", 1)[1].partition("\t")
+            gone.setdefault(old, (when, new))
+    for line in run(git + ["ls-files", "--stage"], cwd=repo, timeout=30)[1].splitlines():
+        mode, _, path = line.partition("\t")
+        if mode.startswith("160000"):
+            modules.append(path + "/")
+        if gone.get(path, ("",))[0] != unsaved:   # git lists a file until its deletion is staged
+            for n in range(path.count("/") + 1):
+                ends.setdefault(path.split("/", n)[n], path)
+    return {p: x for p, x in gone.items() if not p.startswith(tuple(modules))}, ends, tuple(modules)
+
+
+def path_end(ref):
+    """A cited path without the ./ and ../ that only say where it starts."""
+    return re.sub(r"^(\.\.?/)+", "", ref.replace("\\", "/"))
+
+
+def places(repo, bases, ref):
+    """Where in the repository a path cited from one of these folders may be: as written, and with symbolic links followed, for git
+    files it under its real place."""
+    out = {}
+    for base in bases:
+        path = os.path.join(base, ref.replace("\\", "/"))
+        for p, top in ((path, repo), (os.path.realpath(path), os.path.realpath(repo))):
+            try:
+                out[os.path.relpath(p, top).replace("\\", "/")] = None
+            except ValueError:   # another drive
+                pass
+    return [x for x in out if not x.startswith("../")]
+
+
+def went(gone, repo, keys):
+    """What git did to the file it once had at one of these places, followed through later moves: "moved to `x` on D (C)" or "was
+    deleted on D (C)"; "" when it never had one there."""
+    deleted = ""
+    for key in keys:
+        if key in gone:
+            seen, (when, new) = {key}, gone[key]
+            while new in gone and new not in seen and not os.path.exists(os.path.join(repo, new)):
+                seen.add(new)
+                when, new = gone[new]
+            if new:
+                return f"moved to `{new}` {when}"
+            deleted = deleted or f"was deleted {when}"
+    return deleted
+
+
+def dead_paths(past, repo, cited):
+    """(kind, words) for each cited path that is not on disk; `cited` holds (folders it may start from, path). "gone": git moved or
+    deleted it, and the words say where to and when. "fine": the text means a tracked file whose path ends like this, the path is in
+    a submodule, or git ignores it. "never": git never had it."""
+    out, ask = [], []
+    for n, (bases, ref) in enumerate(cited):
+        keys, end = places(repo, bases, ref), path_end(ref)
+        did = went(past[0], repo, keys)
+        if end in past[1]:
+            out.append(("fine", f"is not on disk at that place; git has `{past[1][end]}`"))
+        elif any(k.startswith(past[2]) for k in keys):
+            out.append(("fine", "is in a submodule, which has a history of its own"))
+        else:
+            out.append(("gone", did) if did else ("never", "is not here, and git never had it in this repository"))
+            for base in bases if not did.startswith("moved") else ():
+                other = places(repo, (base,), ref[:len(ref) - len(end)] + "no-such-name")[:1]
+                ask += [(n, k, other[0]) for k in places(repo, (base,), ref) if other]
+    names = {k for _, *pair in ask for k in pair   # git stops at the first path beyond a symbolic link
+             if not any(os.path.islink(os.path.join(repo, *k.split("/")[:i])) for i in range(1, k.count("/") + 1))}
+    said = run(["git", "check-ignore", "--stdin", "-z"], cwd=repo, timeout=30, data="\0".join(names))[1].split("\0") if names else ()
+    for n, k, other in ask:
+        if k in said and other not in said:   # where git ignores every other name too, the notes are what is kept out, not the path
+            out[n] = ("fine", "is not here, and git ignores it: made at run time, or kept out on purpose")
+    return out
+
+
 def git_changes_since(repo, path, since):
     """Commits touching path from the start of `since` (YYYY-MM-DD) on: [(hash, date, subject)]; None outside git."""
     rc, out, _ = run(["git", "log", f"--since={since} 00:00:00", "--format=%h%x09%ad%x09%s", "--date=short", "--", path], cwd=repo, timeout=20)
@@ -1538,8 +1631,10 @@ def cmd_recheck(a):
                 same.append(ref)
         if same:
             print(f"  unchanged since {verified or 'it was written'}: " + ", ".join(f"`{r}`" for r in same))
-    for ref in missing:
-        print(f"  MISSING: `{ref}` no longer exists (moved, renamed or deleted?)")
+    past, bases = departures(repo) if missing else None, (repo, root, os.path.join(root, os.path.dirname(rel)))
+    fates = dead_paths(past, repo, [(bases, ref) for ref in missing]) if past else [("", "no longer exists (moved, renamed or deleted?)")] * len(missing)
+    for ref, (_, said) in zip(missing, fates):
+        print(f"  MISSING: `{ref}` {said}")
     vb = section(body, "Verified by")
     if vb:
         print("  Verified by:")
@@ -1670,10 +1765,15 @@ CODEX_DOC_CAP = 32 * 1024  # bytes; default `project_doc_max_bytes`, openai/code
 HANDOFF_CHAR_CAP = 32000  # ~8000 tokens; tokenwright startdocs warns at the same size (R-20261217-5)
 
 
-def lint_root(root, repo, stale_days, problems, scan=True, on=None):
-    """Append (category, message) findings for one docs root. stale_days None means each kind's own window."""
+def lint_root(root, repo, stale_days, problems, scan=True, on=None, past=None):
+    """Append (category, message) findings for one docs root. stale_days None means each kind's own window. `past` is
+    what departures() found; None asks git nothing, as the SessionStart hook does when it counts these findings."""
     def warn(cat, msg):
         problems.append((cat, msg))
+
+    def fate(folder, target):   # a link names one exact place, so a file elsewhere with the same path end does not save it
+        did = went(past[0], repo, places(repo, (folder,), unquote(target))) if past else ""
+        return did and f"; the file {did}"
     on = on or today_date()
     hidden_here = False
     for name, cap in (("INDEX.md", 120), ("HANDOFF.md", 50)):
@@ -1695,10 +1795,10 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
             target = lm.group(3).split("#", 1)[0]
             if is_relative_target(target) and not os.path.exists(os.path.normpath(os.path.join(root, unquote(target)))):
                 hint = " (the log is log/ now: run index, point HANDOFF and README at log/README.md or log-show)" if target == "log.md" else ""
-                warn("link", f"{name}: dead link [{lm.group(2)[:40]}]({lm.group(3)}){hint}")
+                warn("link", f"{name}: dead link [{lm.group(2)[:40]}]({lm.group(3)}){hint or fate(root, target)}")
     idx = os.path.join(root, "INDEX.md")
     indexed = set(re.findall(r"\]\(([^)]+\.md)\)", read(idx))) if os.path.exists(idx) else set()
-    titles, contradictions = {}, set()
+    titles, contradictions, absent = {}, set(), []
     redact = redact_list() if scan else []
     for rel, meta, body in entries(root):
         kind = meta["kind"]
@@ -1727,17 +1827,18 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
                 warn("stale", f"{rel}: recheck due since {stale_due(meta)} (verified {v}); `everlast.py recheck {rel}`, then verify or supersede")
             for s, line in stale_stamps(meta, body, on)[:3]:
                 warn("stamp", f"{rel}: fact stamped (verified {s}) is at least one {kind} window ({window_for(kind)} days) old: {line[:80]}")
-        for ref in (PATH_RE.findall(body) if meta["status"] == "active" else []):   # history may name files that are gone (L-005)
-            if ref.startswith(("http", "www")):
-                continue
-            cand = [os.path.join(repo, ref), os.path.join(root, ref), os.path.join(root, os.path.dirname(rel), ref)]
-            if ("/" in ref or "\\" in ref) and not any(os.path.exists(c) for c in cand):
-                warn("path", f"{rel}: references `{ref}` which does not exist (dead path)")
         entry_dir = os.path.dirname(os.path.join(root, rel))
+        for ref in dict.fromkeys(PATH_RE.findall(body) if meta["status"] == "active" else []):   # history may name files that are gone (L-005)
+            if ref.startswith(("http", "www")) or not ("/" in ref or "\\" in ref) or any(os.path.exists(os.path.join(d, ref)) for d in (repo, root, entry_dir)):
+                continue
+            if past is None:
+                warn("path", f"{rel}: references `{ref}` which does not exist (dead path)")
+            else:
+                absent.append((rel, ref, (repo, root, entry_dir)))
         for lm in LINK_RE.finditer(without_code(body)):
             target = lm.group(3).split("#", 1)[0]
             if is_relative_target(target) and not os.path.exists(os.path.normpath(os.path.join(entry_dir, unquote(target)))):
-                warn("link", f"{rel}: dead link [{lm.group(2)[:40]}]({lm.group(3)})")
+                warn("link", f"{rel}: dead link [{lm.group(2)[:40]}]({lm.group(3)}){fate(entry_dir, target)}")
         targets = [(lab, t) for lab, _, t in related_links(body)]
         sup = str(meta.get("supersedes") or "").strip()
         if sup:  # the frontmatter form, relative to the root (archive/ after a prune)
@@ -1771,6 +1872,15 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
         for ln, what, ctx in hidden_summary(hidden_hits(whole)):   # every tier: this is injection, not privacy
             warn("hidden", f"{rel}:{ln}: hidden text: {what}: {ctx}")
             hidden_here = True
+    never = []
+    for (rel, ref, _), (kind, said) in zip(absent, dead_paths(past, repo, [(bases, ref) for _, ref, bases in absent])):
+        if kind == "gone":
+            warn("path", f"{rel}: references `{ref}`, which {said}; read that change, then correct the entry")
+        elif kind == "never":
+            never.append(f"`{ref}` in {rel}")
+    if never:
+        warn("path", f"{len(never)} cited path(s) that git never had here, so most likely another repository's file or one made at run time (a typo looks the same): "
+                     + "; ".join(never[:3]) + (f"; {len(never) - 3} more (`everlast.py recheck <entry>` lists an entry's own)" if len(never) > 3 else ""))
     for name in ("HANDOFF.md", "INDEX.md", "log.md", "PROFILE.md", "ENVIRONMENTS.md", "README.md"):
         p = os.path.join(root, name)
         if os.path.exists(p):
@@ -1831,6 +1941,22 @@ def instruction_chain_findings(repo, cap=CODEX_DOC_CAP):
             "trim the files nearest the root first" for x in lines]
 
 
+def moved_in_instructions(repo, root, past):
+    """Lines that send every session to a path git has moved or deleted, in the files an agent loads by itself and in
+    HANDOFF.md. A path git never had there is not reported: these files often name another project's."""
+    if not past or not past[0]:
+        return []
+    absent, names = [], [*instruction_files(repo).values(), "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"]
+    for name, p in [(x, os.path.join(repo, x)) for x in names] + [("HANDOFF.md", os.path.join(root, "HANDOFF.md"))]:
+        folders = (repo, os.path.dirname(p))
+        for n, line in enumerate(read(p).splitlines() if os.path.isfile(p) else [], 1):
+            for ref in dict.fromkeys(PATH_RE.findall(line)):
+                if ("/" in ref or "\\" in ref) and not any(os.path.exists(os.path.join(d, ref)) for d in folders):
+                    absent.append((f"{name}:{n}", ref, folders))
+    return [f"{where}: names `{ref}`, which {said}; read that change, then correct the line"
+            for (where, ref, _), (kind, said) in zip(absent, dead_paths(past, repo, [(d, ref) for _, ref, d in absent])) if kind == "gone"]
+
+
 def cmd_lint(a):
     repo = os.path.abspath(a.repo)
     problems = []
@@ -1845,7 +1971,10 @@ def cmd_lint(a):
                 problems.append(("budget", f"{name}: {n} lines; always-on text costs every session (soft cap {cap}); move detail into entries"))
     problems += [("budget", x) for x in instruction_chain_findings(repo)]
     slug, p = find_project(a.repo)
-    lint_root(root, repo, a.stale_days, problems, scan=not (a.private or a.user) and (p or {}).get("mode") != "excluded")
+    in_git = not (a.private or a.user) and (p or {}).get("mode") != "excluded"
+    past = departures(repo) if in_git else None
+    problems += [("path", x) for x in moved_in_instructions(repo, root, past)]
+    lint_root(root, repo, a.stale_days, problems, scan=in_git, past=past)
     if a.all and not (a.private or a.user):
         priv = docs_root(a.repo, a.root, private=True)
         if os.path.isdir(priv):

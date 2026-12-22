@@ -65,10 +65,10 @@ python scripts/everlast.py note <repo> --kind solution|decision|plan|note --titl
 python scripts/everlast.py handoff <repo> --body-file f
 python scripts/everlast.py search "<query>" [<repo>] [--private] [--user] [--all] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--entity NAME] [-n 5] [--json]   # BM25: title, aliases and entities x3, tags and summary x2, body x1; "" with a filter lists entries newest first
 python scripts/everlast.py entities [<repo>] [--show NAME] [--json]   # canonical entities with counts, or one entity's entries
-python scripts/everlast.py recheck <entry> [<repo>] [--private | --user]   # read-only: stale?, cited files changed in git since verified, the Verified-by text
+python scripts/everlast.py recheck <entry> [<repo>] [--private | --user]   # read-only: stale?, cited files changed, moved or deleted in git since verified, the Verified-by text
 python scripts/everlast.py verify <entry> [<repo>] [--failed "what broke"] [--note "..."]   # renew verified and stale_after, or record a failed recheck
 python scripts/everlast.py maintain [<repo>] [--private | --user] [--apply]   # upkeep report; --apply archives old done/abandoned/superseded entries and relinks
-python scripts/everlast.py lint <repo> [--all]      # budgets, headings, dead paths and links, stale, typed Related, stamps, duplicates, privacy, hidden text, exclusion
+python scripts/everlast.py lint <repo> [--all]      # budgets, headings, dead paths and links (with the commit that moved or deleted the file; AGENTS.md and the like included), stale, typed Related, stamps, duplicates, privacy, hidden text, exclusion
 python scripts/everlast.py scan <repo>              # privacy scan and hidden text only
 python scripts/everlast.py clean <file|folder> [--dry-run]   # drop hidden characters, break tags imitating agent markup (protocol/PRIVACY.md, Hidden text)
 python scripts/everlast.py export <target> | pack
