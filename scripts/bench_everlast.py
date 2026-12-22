@@ -9,9 +9,11 @@ Compares two ways of finding an entry in a synthetic doc set (bench/fixture/ai-d
   search  `everlast.py search`: BM25 over title, aliases, tags, summary and body, status-aware
 Both use the same tokenizer and light stemming, so the difference is what each can see and how it ranks.
 
-Reports Recall@1, Recall@3 and MRR (first gold entry within the top 10), overall and by query type, and two staleness
-measures: the share of stale or superseded entries in the top 3 that carry a flag, and the share of stale probes
-where the current entry ranks above the out-of-date one. The fixture and the date are fixed, so the numbers are
+Reports Recall@1, Recall@3 and MRR (first gold entry within the top 10), overall and by query type, and the staleness
+measures: the share of stale or superseded entries in the top 3 that carry a flag, the share of stale probes where the
+current entry ranks above the out-of-date one, and contamination@5 (StaleBench, arXiv 2611.19752): the probes whose
+top 5 holds both the current and the out-of-date entry, printed beside current@5 because a method can improve it by
+losing the answer, and how many of those show the out-of-date one without a flag. The fixture and the date are fixed, so the numbers are
 reproducible. The fixture was written by the same team as the method: a regression floor, not evidence against RAG
 or embeddings (bench/README.md). Stdlib only; exits 1 when a query breaks its type's rule (checked below).
 """
@@ -132,7 +134,17 @@ def staleness(ranked, queries, truth):
         g = next((ids.index(r) for r in q["gold"] if r in ids), None)
         s = next((ids.index(r) for r in q["stale"] if r in ids), None)
         ahead += g is not None and (s is None or g < s)
-    return {"flagged": flagged, "out_of_date_in_top3": total, "flagged_share": round(flagged / total, 3) if total else None,
+    current5 = both5 = bare5 = 0
+    for q in probes:
+        top = dict(ranked[q["id"]][:5])
+        if not any(r in top for r in q["gold"]):
+            continue
+        old = [r for r in q["stale"] if r in top]
+        current5 += 1
+        both5 += bool(old)
+        bare5 += any(not (truth.get(r, set()) & top[r]) for r in old)
+    return {"current_at_5": current5, "contaminated_at_5": both5, "contaminated_without_flag": bare5,
+            "flagged": flagged, "out_of_date_in_top3": total, "flagged_share": round(flagged / total, 3) if total else None,
             "current_first": ahead, "stale_probes": len(probes), "current_first_share": round(ahead / len(probes), 3) if probes else None}
 
 
@@ -189,6 +201,11 @@ def main():
     print("|---|---|---|")
     print(f"| out-of-date entries in the top 3 that carry a flag | {si['flagged']}/{si['out_of_date_in_top3']} ({pct(si['flagged_share'])}) | {ss['flagged']}/{ss['out_of_date_in_top3']} ({pct(ss['flagged_share'])}) |")
     print(f"| stale probes with the current entry above the out-of-date one | {si['current_first']}/{si['stale_probes']} ({pct(si['current_first_share'])}) | {ss['current_first']}/{ss['stale_probes']} ({pct(ss['current_first_share'])}) |")
+    for key, label in (("current_at_5", "stale probes with the current entry in the top 5 (current@5)"),
+                       ("contaminated_at_5", "stale probes with both entries in the top 5 (contamination@5)"),
+                       ("contaminated_without_flag", "of those, the out-of-date one shown without a flag")):
+        of = {m: result["staleness"][m]["contaminated_at_5" if key == "contaminated_without_flag" else "stale_probes"] for m in ("index", "search")}
+        print(f"| {label} | {si[key]}/{of['index']} | {ss[key]}/{of['search']} |")
     if a.misses:
         for m in ("index", "search"):
             print(f"\n{names[m]} misses at 3:")
