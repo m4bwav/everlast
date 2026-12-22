@@ -202,6 +202,7 @@ def main():
         check_instruction_chain(tmp, env)
         check_050(tmp, env)
         check_scan_key_shapes(tmp, env)
+        check_scan_masks_secrets(tmp, env)
         check_hidden(tmp, env)
         check_where(tmp, env)
         print("all checks passed")
@@ -369,6 +370,47 @@ def check_scan_key_shapes(tmp, env):
     hits = {h["file"] for h in json.loads(out[out.index("["):])}
     check(hits == set(samples) - clean, "scan catches new key shapes, prefixed key names (AWS_SECRET_ACCESS_KEY) and "
           "a password in prose, not npm config names, tokenizer settings or prose about passwords", out)
+
+
+def check_scan_masks_secrets(tmp, env):
+    """No report repeats a credential it found (its output lands in a transcript or a CI log): the kind, the file and line
+    and the length are shown instead. What the reader has to judge, a name or an address, stays readable."""
+    secrets = ["ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef0123", "AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMIK7MDENGbPxRfiCYEXAMPLEKEY",
+               "hunter22!x", "AIzaSyA1234567890abcdefghijklmnopqrstuv", "eyJhbGciOiJIUzI1NiJ9.e30.abcdef"]
+    lines = [f"use `{secrets[0]}` here", f"key {secrets[1]}", f"AWS_SECRET_ACCESS_KEY={secrets[2]}",
+             f"the wifi password is {secrets[3]} for guests", f"maps {secrets[4]}", f"Authorization: Bearer {secrets[5]}",
+             "ask dana@example.org about it"]
+    r = os.path.join(tmp, "masks")
+    run("init", r, env=env)
+    entry = os.path.join(r, "ai-docs", "notes", "2026-01-01-keys.md")
+    write_file(entry, "---\ntitle: Keys\nkind: note\n---\n\n# Keys\n\n" + "\n".join(lines) + "\n")
+    whole = read_file(entry).split("\n")
+    body = os.path.join(tmp, "masks-body.md")
+    write_file(body, "## Problem\n" + "\n".join(lines) + "\n\n## Fix\ny\n\n## Verified by\nz\n\n## Next single action\nw\n")
+    reports = {
+        "scan": run("scan", r, env=env)[1],
+        "scan --json": run("scan", r, "--json", env=env)[1],
+        "lint": run("lint", r, env=env)[1],
+        "note": run("note", r, "--kind", "solution", "--title", "Keys again", "--body-file", body, env=env)[1],
+        "handoff": run("handoff", r, "--body-file", body, env=env)[1],
+        "verify --failed": run("verify", "notes/2026-01-01-keys.md", r, "--failed", lines[0], env=env)[1],
+    }
+    for name, out in reports.items():
+        shown = [s for s in secrets if s in out or s[:12] in out]
+        check(not shown, f"{name} does not repeat a credential it found", out)
+        check("characters" in out and "ghp_..." in out, f"{name} still says what it found", out)
+    hits = json.loads(reports["scan --json"][reports["scan --json"].index("["):])
+    for h in hits:
+        kind = {"API token": secrets[0], "AWS access key": secrets[1], "credential in prose": secrets[3], "Google API key": secrets[4],
+                "bearer token": secrets[5], "email address": "dana@example.org"}.get(h["label"])
+        check(kind is None or kind in whole[h["line"] - 1], f"scan names the line of the {h['label']}", str(h))
+    check({"API token", "AWS access key", "credential assignment", "credential in prose", "Google API key", "bearer token",
+           "email address"} <= {h["label"] for h in hits}, "scan reports every kind in the sample", str(hits))
+    check("dana@example.org" in reports["scan"], "an address stays readable, the reader has to judge it", reports["scan"])
+    n = whole.index(lines[6]) + 1
+    check(f"2026-01-01-keys.md:{n}: email address" in reports["scan"], "scan prints file:line", reports["scan"])
+    at = [int(x.split(":")[0]) for x in reports["lint"].split("2026-01-01-keys.md:")[1:] if x.split(":")[0].isdigit()]
+    check(at and all(any(s in whole[i - 1] for s in secrets + ["dana@"]) for i in at), "lint counts the frontmatter in its line numbers", reports["lint"])
 
 
 def check_hidden(tmp, env):

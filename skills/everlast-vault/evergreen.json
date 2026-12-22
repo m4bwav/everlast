@@ -12,10 +12,10 @@
   "protocol": "plugin",
   "source": null,
   "topic": "cross-tool installation of agent skills and plugins, private git-backed knowledge stores, redaction and encryption at rest for agent notes",
-  "tier": "fast",
-  "interval_days": 3.75,
-  "last_checked": "2026-12-18",
-  "next_due": "2026-12-22",
+  "tier": "moderate",
+  "interval_days": 14,
+  "last_checked": "2026-12-22",
+  "next_due": "2027-01-05",
   "verify_at_use": false,
   "volatile_claims": [],
   "contradiction": null,
@@ -92,12 +92,18 @@
       "m": 0.2,
       "interval_after": 3.75,
       "note": "CLAUDE_CONFIG_DIR hides ~/.claude/CLAUDE.md (CC 2.1.347), note only; shared pass; cost: searches 0 · fetches 0 · tool calls 1"
+    },
+    {
+      "date": "2026-12-22",
+      "m": 0.4,
+      "interval_after": 3,
+      "note": "Desktop loads a local clone in place, Betterleaks 2 stable (-v contacts providers), skills CLI 1.11.0 tested, age 1.4 post-quantum"
     }
   ],
   "counts": {
     "learnings": 1,
     "changes": 0,
-    "research": 10,
+    "research": 11,
     "tests": 3
   },
   "consolidate_every": 25,

@@ -8,6 +8,10 @@ Entry shape: `### T-YYYYMMDD-n · date · harness · env · passed/total`, then 
 
 ## Runs
 
+### T-20261222-1 · 2026-12-22 · no model run · dev-machine · 0/0
+- Privacy scan, A new machine and Later were edited; the commands they name were run instead (everlast-protocol:T-20261222-1). The description is unchanged, so the trigger cases still stand; a run of the suite is owed.
+- led to: none
+
 ### T-20261023-1 · 2026-10-23 · claude plugin eval 2.1.281 `--ablation none` (trigger, decoy) · dev-machine, Windows 11 native · 4/4
 - Run on branch refresh/2026-10-23 after the privacy scan edit (C-20261023-1; description unchanged), cases from `evals/everlast-vault`, three runs per case, with-plugin arm only, `-j 3`: 4/4 (40 s, $1.06).
 - trigger-1 and trigger-2 invoked the skill in every run; decoy-1 and decoy-2 never did. Action and outcome cases not run (they grant Bash; native Windows has no sandbox for them). `evergreen.py worth --against HEAD`: +29 tokens, specific.

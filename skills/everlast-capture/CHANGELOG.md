@@ -2,16 +2,22 @@
 
 Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with the reason. Reasons cite findings in [RESEARCH.md](RESEARCH.md) (`R-`), lessons in [LEARNINGS.md](LEARNINGS.md) (`L-`), and test runs in [TESTS.md](TESTS.md) (`T-`). State in `evergreen.json`. Protocol: MAINTENANCE.md.
 
+### C-20261222-1 · 2026-12-22 · Conventions name their proof; edits stay inside the changed fact; merged entries name each fact's source
+- because: R-20261222-1
+- files: SKILL.md (Step 3, item 1; Step 5), CHANGELOG.md (the Entry shape line, which had swallowed C-20261114-1, is whole again)
+- Three short additions. Suite re-run owed (the description is unchanged).
+- The unit is on tier `moderate` now (14 days): its own text changed once or twice in two months, and the plugin's unit, still `fast`, reads the same news in between.
+
 ### C-20261117-1 · 2026-11-17 · Evidence line on solutions
 - because: plugin C-20261117-1 (WikiTrace, https://huggingface.co/papers/2611.14320)
 - files: SKILL.md (Verified by rule)
 
-Entry shape: `### C-20261114-1 · 2026-11-14 · Description shortened to 707 chars (was 1,192)
+Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
+
+### C-20261114-1 · 2026-11-14 · Description shortened to 707 chars (was 1,192)
 - because: user request (Agent Skills spec limit of 1,024 chars)
 - files: SKILL.md (description)
 - Every trigger phrase kept; detail moved out of the description is already in the body.
-
-### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
 ### C-20261023-1 · 2026-10-23 · Research refresh (quiet): compaction re-sends the skill list (open question resolved)
 - because: R-20261023-1

@@ -2,7 +2,7 @@
 
 Findings that back [SKILL.md](SKILL.md). Changes they caused are logged in [CHANGELOG.md](CHANGELOG.md); procedural lessons live in [LEARNINGS.md](LEARNINGS.md); test runs and their evidence in [TESTS.md](TESTS.md); schedule and state in `evergreen.json`. Protocol: MAINTENANCE.md.
 
-Topic: how AI coding agents capture session knowledge in modular, on-demand repo documentation. Tier `fast`. Last refresh 2026-10-23 (four-track pass, quiet); next due per `evergreen.json`. This is the suite's research hub: `everlast-setup` and `everlast-resume` keep only the findings specific to their own claims and point here for the rest.
+Topic: how AI coding agents capture session knowledge in modular, on-demand repo documentation. Tier `moderate`. Last refresh 2026-12-22 (four-track pass, quiet); next due per `evergreen.json`. This is the suite's research hub: `everlast-setup` and `everlast-resume` keep only the findings specific to their own claims and point here for the rest.
 
 ## Current understanding
 
@@ -74,13 +74,20 @@ Refresh notes (2026-09-22): `skills.sh/api/search?q=` for install counts; the MC
 
 ## Findings log
 
+### R-20261222-1 · 2026-12-22 · Subject: stale conventions, fact-level edits, a source per fact
+- Summary: everlast-protocol:R-20261222-2 and everlast-protocol:R-20261222-3 (2612.33355, 2612.33038, 2612.28144). For this skill: a convention written into `AGENTS.md` is the text most worth keeping true, an update changes only the fact that changed, and a merged entry names the source of each fact. Tooling, practice and testing: nothing new for capture (everlast-protocol:R-20261222-4).
+- Track: subject, tooling, practice, testing
+- Sources: https://arxiv.org/abs/2612.33355, https://arxiv.org/abs/2612.33038, https://arxiv.org/abs/2612.28144
+- Magnitude: 0.25
+- Applied: C-20261222-1
+
 ### R-20261218-1 · 2026-12-18 · Quiet (shared pass with the plugin)
 - R-20261218-1 in the plugin RESEARCH.md: Claude Code 2.1.347 no longer overwrites MEMORY.md lines another session added, so mirroring a pointer into native memory is safe beside a parallel session. No SKILL.md change.
 - Magnitude: 0.1
 - applied: note only
 
 ### R-20261216-1 · 2026-12-16 · Pointer: steering docs with test-enforced examples (arXiv:2609.05364)
-- Summary: SMART (arXiv:2609.05364) suggests a doc that steers agents carry a worked example with exact values a test enforces, and that struggles of sub-agents be logged per doc to find rewrites; full note in chainwright RESEARCH.md R-20261216-3.
+- Summary: SMART (arXiv:2609.05364) suggests a doc that steers agents carry a worked example with exact values a test enforces, and that struggles of sub-agents be logged per doc to find rewrites; full note in chainwright:R-20261216-3.
 - Track: practice. Sources: https://arxiv.org/abs/2609.05364
 - magnitude 0.1 · applied: none
 
@@ -94,9 +101,15 @@ Refresh notes (2026-09-22): `skills.sh/api/search?q=` for install counts; the MC
 - Magnitude: 0.1
 - applied: none
 
-- R-20261103-1 (quiet check): Claude Code 2.1.311 to 2.1.317 touch compaction (PreCompact output cap 10,000 characters, idle compaction in VS Code and Desktop, earlier summary kept when compaction shortens its request) but nothing on how a capture is written or where; claude-mem v15.9.0 privacy fix noted at plugin level. Subject, tooling, practice, testing: nothing that changes the skill. Sources: https://github.com/anthropics/claude-code/releases/tag/v2.1.317, https://github.com/thedotmack/claude-mem/releases/tag/v15.9.0. m 0.1. applied: none.
+### R-20261103-1 · 2026-11-03 · Quiet check
+- Summary: Claude Code 2.1.311 to 2.1.317 touch compaction (PreCompact output cap 10,000 characters, idle compaction in VS Code and Desktop, earlier summary kept when compaction shortens its request) but nothing on how a capture is written or where; claude-mem v15.9.0 privacy fix noted at plugin level. Subject, tooling, practice, testing: nothing that changes the skill. Sources: https://github.com/anthropics/claude-code/releases/tag/v2.1.317, https://github.com/thedotmack/claude-mem/releases/tag/v15.9.0.
+- Magnitude: 0.1
+- Applied: none
 
-- R-20261030-1 (quiet check, all tracks): nothing newer since last_checked for everlast-capture; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises). m 0. applied: none.
+### R-20261030-1 · 2026-10-30 · Quiet check, all tracks
+- Summary: nothing newer since last_checked for everlast-capture; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises).
+- Magnitude: 0
+- Applied: none
 
 Newest first. One entry per material finding; a quiet refresh gets one entry saying so. `Track` is subject, tooling, practice, or testing.
 
@@ -113,7 +126,7 @@ Newest first. One entry per material finding; a quiet refresh gets one entry say
 - Applied: RESEARCH.md only (Current understanding: automatic skill creation; Open questions)
 
 ### R-20261017-1 · 2026-10-17 · Quiet: Claude Code 2.1.300 to 2.1.302 leave capture's claims alone; `/rewind` was a second way skills left the listing; handoff passes 1M installs
-- Summary: 2.1.300 to 2.1.302 change nothing in auto-memory, MEMORY.md limits, what auto-memory skips, AGENTS.md loading or the Stop `decision: block` contract. 2.1.301 fixed skills no longer being listed to the model after `/rewind`, a second listing-loss path beside compaction (`/reload-skills`); 2.1.300 fixed SessionEnd hooks sometimes not running on exit with a background command alive. The hooks docs say a Stop hook that times out lets the session stop (plugin RESEARCH.md R-20261017-1). Tooling: mattpocock `handoff` 1,001,489 installs (+23.7K in three days, about 7.9K a day), `claude-handoff` 396,676, both still temporary; claude-mem v14.0.1 (101.4k stars) adds a paid team tier and telemetry, still transcript memory; compound-engineering v3.31.0 nothing on `docs/solutions`; bettermemory (0 stars) checks a memory's cited paths and symbols against git, a reference only. Practice: Cursor staff advise AGENTS.md pointers over copies (plugin R-20261017-3). Testing: nothing new for capture.
+- Summary: 2.1.300 to 2.1.302 change nothing in auto-memory, MEMORY.md limits, what auto-memory skips, AGENTS.md loading or the Stop `decision: block` contract. 2.1.301 fixed skills no longer being listed to the model after `/rewind`, a second listing-loss path beside compaction (`/reload-skills`); 2.1.300 fixed SessionEnd hooks sometimes not running on exit with a background command alive. The hooks docs say a Stop hook that times out lets the session stop (plugin RESEARCH.md R-20261017-1). Tooling: mattpocock `handoff` 1,001,489 installs (+23.7K in three days, about 7.9K a day), `claude-handoff` 396,676, both still temporary; claude-mem v14.0.1 (101.4k stars) adds a paid team tier and telemetry, still transcript memory; compound-engineering v3.31.0 nothing on `docs/solutions`; bettermemory (0 stars) checks a memory's cited paths and symbols against git, a reference only. Practice: Cursor staff advise AGENTS.md pointers over copies (everlast-protocol:R-20261017-3). Testing: nothing new for capture.
 - Track: subject, tooling, practice, testing
 - Sources: https://github.com/anthropics/claude-code/releases/tag/v2.1.301, https://github.com/anthropics/claude-code/releases/tag/v2.1.300, https://skills.sh/api/search?q=handoff, https://github.com/thedotmack/claude-mem/releases, https://github.com/0Mattias/bettermemory
 - Magnitude: 0.15

@@ -2,7 +2,7 @@
 
 Findings that back [SKILL.md](SKILL.md). Changes they caused are logged in [CHANGELOG.md](CHANGELOG.md); procedural lessons live in [LEARNINGS.md](LEARNINGS.md); test runs and their evidence in [TESTS.md](TESTS.md); schedule and state in `evergreen.json`. Protocol: MAINTENANCE.md.
 
-Topic: how agents retrieve and consolidate prior session knowledge from repo docs (progressive disclosure, index-first loading, memory consolidation passes). Tier `fast` (moderate until the 2026-09-23 check moved it). Last refresh 2026-10-23 (the code wins over a stale doc, adopted in Step 3); next due per `evergreen.json`. The suite's shared findings live in `../everlast-capture/RESEARCH.md`; this file keeps what this skill's own claims depend on.
+Topic: how agents retrieve and consolidate prior session knowledge from repo docs (progressive disclosure, index-first loading, memory consolidation passes). Tier `moderate` (moderate until the 2026-09-23 check moved it). Last refresh 2026-12-22 (the code wins over a stale doc, adopted in Step 3); next due per `evergreen.json`. The suite's shared findings live in `../everlast-capture/RESEARCH.md`; this file keeps what this skill's own claims depend on.
 
 ## Current understanding
 
@@ -49,12 +49,22 @@ Best sources (primary first): code.claude.com/docs, platform.claude.com (Dreams)
 
 ## Findings log
 
+### R-20261222-1 · 2026-12-22 · Subject: the code-wins sentence is contested
+- Summary: everlast-protocol:R-20261222-2. 2612.33355 saw no effect of "trust the code" in the system prompt (12.5% with and without it on Haiku, 16.7% against 13.9% on Sonnet, one run per cell), where 2610.30571 reported a turn from 90% to 91% the other way with a user-level sentence. Both may hold; the rule stays and gains an action: look at one place in the code that already uses the convention.
+- Track: subject
+- Sources: https://arxiv.org/abs/2612.33355, https://arxiv.org/abs/2610.30571
+- Magnitude: 0.2
+- Applied: C-20261222-1
+
 ### R-20261218-1 · 2026-12-18 · Quiet (shared pass with the plugin)
 - R-20261218-1: Claude Code 2.1.348 presents MEMORY.md as recall, not rules, matching resume reading ai-docs as the record and native memory as pointers. No SKILL.md change.
 - Magnitude: 0.1
 - applied: note only
 
-- R-20261030-1 (quiet check, all tracks): nothing newer since last_checked for everlast-resume; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises). m 0. applied: none.
+### R-20261030-1 · 2026-10-30 · Quiet check, all tracks
+- Summary: nothing newer since last_checked for everlast-resume; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises).
+- Magnitude: 0
+- Applied: none
 
 Newest first. One entry per material finding; a quiet refresh gets one entry saying so. `Track` is subject, tooling, practice, or testing.
 
@@ -64,7 +74,7 @@ Newest first. One entry per material finding; a quiet refresh gets one entry say
 - magnitude 0.1 · applied: none
 
 ### R-20261023-1 · 2026-10-23 · Subject: a doc that disagrees with the code wins nine times in ten unless one sentence says otherwise; Step 3 adopts the rule
-- Summary: arXiv 2610.30571 (v1 2026-10-22): with a stale instruction file, Claude Code and Codex CLI followed the file over the existing code in 90.1% of choices (Claude Code noticed the conflict in 79 of 80 runs and followed the file anyway); one user-level sentence giving the code precedence and asking for each inconsistency to be reported moved that to 91.4% following the code and every run reporting the conflicts. Step 3 forced checks only for entries already stale by date or by cited-file changes; an entry that is fresh by date but contradicts the code was not covered. Response: adopt; Step 3 now says the code wins, the mismatch is named and the entry gets `verify --failed`, and the pointer block carries the same sentence (plugin C-20261023-1). Also since 10-11 (plugin R-20261014-1, R-20261017-1, R-20261023-2): Claude Code 2.1.304 re-sends the skill list after compaction and stops re-sending it on resume; nothing changes Step 2's index-first order. Tooling: claude-mem v15 makes index, inspect, fetch its default recall, the same order as Step 2 (note). Testing: arXiv 2610.30698 (validity-state corruption costs 30 to 41 points, an oracle check restores it) backs Step 3; nothing new for the suite.
+- Summary: arXiv 2610.30571 (v1 2026-10-22): with a stale instruction file, Claude Code and Codex CLI followed the file over the existing code in 90.1% of choices (Claude Code noticed the conflict in 79 of 80 runs and followed the file anyway); one user-level sentence giving the code precedence and asking for each inconsistency to be reported moved that to 91.4% following the code and every run reporting the conflicts. Step 3 forced checks only for entries already stale by date or by cited-file changes; an entry that is fresh by date but contradicts the code was not covered. Response: adopt; Step 3 now says the code wins, the mismatch is named and the entry gets `verify --failed`, and the pointer block carries the same sentence (everlast-protocol:C-20261023-1). Also since 10-11 (everlast-protocol:R-20261014-1, everlast-protocol:R-20261017-1, everlast-protocol:R-20261023-2): Claude Code 2.1.304 re-sends the skill list after compaction and stops re-sending it on resume; nothing changes Step 2's index-first order. Tooling: claude-mem v15 makes index, inspect, fetch its default recall, the same order as Step 2 (note). Testing: arXiv 2610.30698 (validity-state corruption costs 30 to 41 points, an oracle check restores it) backs Step 3; nothing new for the suite.
 - Track: subject, practice, tooling, testing
 - Sources: https://arxiv.org/abs/2610.30571, https://github.com/WenJing95/stale-docs-data (conditions/B_fix.md, numbers.md), https://github.com/anthropics/claude-code/releases/tag/v2.1.304, https://github.com/thedotmack/claude-mem/releases/tag/v15.0.0, https://arxiv.org/abs/2610.30698
 - Magnitude: 0.45

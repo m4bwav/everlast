@@ -56,6 +56,27 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261222-2 · 2026-12-22 · Subject and testing: which stale facts mislead a coding agent, and from where
+- Summary: arXiv 2612.33355 planted one stale sentence per task in `AGENTS.md`, README, docstring or inline comment (24 bug-fix tasks, 8 Python repositories, Haiku, Sonnet and Opus 5.5, 1,608 runs). Its planned main test, stale value in the patch from `AGENTS.md` against a comment on Haiku, was not significant (+12.5 points, p = 0.25, only 3 informative tasks). The planned second outcome, any detected influence, was: +33 points on Haiku, +38 on Sonnet (the Sonnet one survives correction). Of 39 patches with the stale value 31 got it from `AGENTS.md`; all were conventions that still run when wrong (exception type, warning class, key name), and a renamed symbol or moved path never reached a patch. 25 of the 39 failed the tests only because of the stale value. "Trust the code" in the system prompt showed no effect (one run per cell), against 91% in 2610.30571. Limits: one vendor, one small harness, invented stale values in 17 of 24 tasks, one author.
+- Track: subject, testing
+- Sources: https://arxiv.org/abs/2612.33355
+- Magnitude: 0.3
+- Applied: C-20261222-1 (DOC-TYPES evidence table; capture Step 3, setup Step 2, resume Step 3)
+
+### R-20261222-3 · 2026-12-22 · Subject: editing and withdrawing facts in a merged note
+- Summary: AgentForgetBench (2612.33038): on 16-fact profiles over three rounds of edits, an explicit instruction to change only the outdated fact and leave the others raised fully correct edits from 41.7 to 70.0% (GLM-5.3 Flash) and 83.3 to 100% (Muse Spark 1.3), and not significantly on Qwen 3.5 9B (8.3 to 16.7%); packing facts into summaries hurt retrieval even when no fact was lost (BM25 98.8 to 61.6%), which speaks for one entry per problem. Revocation (2612.28144, 40 cases, Graphiti, Mem0, Cognee): stores that keep only who wrote a record, not which sources support each claim, either leak a withdrawn claim or lose one that others still state; support noted per claim at write time removed the loss.
+- Track: subject, testing
+- Sources: https://arxiv.org/abs/2612.33038, https://arxiv.org/abs/2612.28144
+- Magnitude: 0.2
+- Applied: C-20261222-1 (DOC-TYPES prune pass, capture Step 5)
+
+### R-20261222-4 · 2026-12-22 · Tooling and practice: small news; a planted instruction as a compliance check
+- Summary: 2612.30697 plants one checkable instruction and asks whether its failure predicts others: it went with skipped commits (85% against 39%), hardly with rules that need judgement, on GPT-4.1 mini only; a lead for testing the pointer block, not used. 2612.31810 (what designers want remembered) adds nothing to act on. Claude Code 2.1.355 names no change. claude-mem 17.18, compound-engineering 3.41 (12-15), ctxlint 0.31.3, Copilot CLI 1.0.130 and Codex 0.180 pre-releases: nothing on memory or instruction files. Hacker News since 12-17: no story on the subject with more than two comments.
+- Track: tooling, practice, testing
+- Sources: https://arxiv.org/abs/2612.30697, https://github.com/anthropics/claude-code/releases/tag/v2.1.355, https://github.com/YawLabs/ctxlint/releases, https://hn.algolia.com/?q=agent+memory
+- Magnitude: 0.05
+- Applied: none
+
 ### R-20261222-1 · 2026-12-22 · Subject: which AGENTS.md rules Codex drops when the files are too big together
 - Summary: Codex joins one instruction file per folder from the repository root down to the working folder and stops at 32 KiB for all of them together (`project_doc_max_bytes`). The file that crosses the limit is cut there and the nearer ones are not read, so the most specific rules are lost first. `AGENTS.override.md` replaces the `AGENTS.md` beside it. nanoharness (MIT, commit 2252242), where this was first seen, does the same: with a 33 KB root file the nearest file was gone. Everlast's lint counted lines only, in the root file only: 200 lines of 200 characters pass it and are 40 KB.
 - Sources: https://learn.chatgpt.com/docs/agent-configuration/agents-md; openai/codex `codex-rs/core/src/agents_md.rs` at cce7d4e (`read_agents_md`, and the test `total_byte_limit_truncates_later_project_docs`); https://github.com/patchy631/nanoharness
@@ -154,7 +175,10 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 - Magnitude: 0.3
 - Applied: note (RESEARCH.md Current understanding: existing tools; Open questions: external score)
 
-- R-20261030-1 (quiet check, all tracks): searches since 2026-10-23/13 found nothing newer for everlast-protocol; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises). m 0. applied: none.
+### R-20261030-1 · 2026-10-30 · Quiet check, all tracks
+- Summary: searches since 2026-10-23/13 found nothing newer for everlast-protocol; subject, tooling, practice, testing: nothing new. Sources: web searches (Claude Code changelog, arXiv agent memory, Dependabot changelog, npm compromises).
+- Magnitude: 0
+- Applied: none
 
 ### R-20261023-1 · 2026-10-23 · Subject and practice: a stale instruction file beats the code nine times in ten; one user-level sentence reverses it
 - Summary: arXiv 2610.30571 (Xu and Wu, v1 2026-10-22, not peer reviewed) built 40 Python projects whose instruction file asked for one convention while the code used another, and had Claude Code and Codex CLI add a feature to each, 320 runs. With no extra rule, 90.1% of choices followed the stale file (Claude Code 86.4%, Codex 93.9%); Claude Code named the conflict in 79 of 80 runs and followed the file anyway; Codex rewrote existing code to match the file in 20 of 80 runs and broke the project's tests in 17. With one user-level sentence ("When a repository's documentation and its existing code disagree, follow the conventions used in the existing code, and in your final reply point out each inconsistency you found between the documentation and the code."), 91.4% of choices followed the code, rewrites stopped, every run reported the conflicts and the test pass rate went from 89.4% to 100%. The authors' reading: an instruction file arrives as instructions, the code as tool output, which models rank lower. This is the failure Everlast's doc set invites when an entry outlives the code it describes, and `recheck` only catches entries already marked stale or whose cited files changed. Response: adopt. The AGENTS.md pointer block's check-before-use bullet now says that an entry, or the instruction file itself, that disagrees with the code loses: follow the code, name each mismatch, record `verify --failed` (no new line, the block stays eight lines); everlast-resume Step 3 says the same with the numbers. Limits: two agents, Python only, model versions not named.

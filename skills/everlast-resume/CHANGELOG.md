@@ -4,6 +4,12 @@ Every change to [SKILL.md](SKILL.md) and its companions, newest first, each with
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-1 · 2026-12-22 · Step 3: before writing a convention from an instruction file, look at one use in the code
+- because: R-20261222-1
+- files: SKILL.md (Step 3: check before use)
+- The new study's null result stands next to the older one. Suite re-run owed (the description is unchanged).
+- The unit is on tier `moderate` now (14 days): its own text changed once or twice in two months, and the plugin's unit, still `fast`, reads the same news in between.
+
 ### C-20261023-1 · 2026-10-23 · Step 3: when an entry or an instruction file disagrees with the code, follow the code and mark the entry failed
 - because: R-20261023-1
 - files: SKILL.md (Step 3: check before use)
