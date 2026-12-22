@@ -1497,7 +1497,7 @@ def dead_paths(past, repo, cited):
     """(kind, words) for each cited path that is not on disk; `cited` holds (folders it may start from, path). "gone": git moved or
     deleted it, and the words say where to and when. "fine": the text means a tracked file whose path ends like this, the path is in
     a submodule, or git ignores it. "never": git never had it."""
-    out, ask = [], {}
+    out, ask = [], []
     for n, (bases, ref) in enumerate(cited):
         keys, end = places(repo, bases, ref), path_end(ref)
         did = went(past[0], repo, keys)
@@ -1507,13 +1507,15 @@ def dead_paths(past, repo, cited):
             out.append(("fine", "is in a submodule, which has a history of its own"))
         else:
             out.append(("gone", did) if did else ("never", "is not here, and git never had it in this repository"))
-            for k in keys if not did.startswith("moved") else ():
-                if not any(os.path.islink(os.path.join(repo, *k.split("/")[:i])) for i in range(1, k.count("/") + 1)):
-                    ask.setdefault(k, []).append(n)   # git stops at the first path beyond a symbolic link
-    if ask:
-        for k in run(["git", "check-ignore", "--stdin", "-z"], cwd=repo, timeout=30, data="\0".join(ask))[1].split("\0"):
-            for n in ask.get(k, ()):
-                out[n] = ("fine", "is not here, and git ignores it: made at run time, or kept out on purpose")
+            for base in bases if not did.startswith("moved") else ():
+                other = places(repo, (base,), ref[:len(ref) - len(end)] + "no-such-name")[:1]
+                ask += [(n, k, other[0]) for k in places(repo, (base,), ref) if other]
+    names = {k for _, *pair in ask for k in pair   # git stops at the first path beyond a symbolic link
+             if not any(os.path.islink(os.path.join(repo, *k.split("/")[:i])) for i in range(1, k.count("/") + 1))}
+    said = run(["git", "check-ignore", "--stdin", "-z"], cwd=repo, timeout=30, data="\0".join(names))[1].split("\0") if names else ()
+    for n, k, other in ask:
+        if k in said and other not in said:   # where git ignores every other name too, the notes are what is kept out, not the path
+            out[n] = ("fine", "is not here, and git ignores it: made at run time, or kept out on purpose")
     return out
 
 

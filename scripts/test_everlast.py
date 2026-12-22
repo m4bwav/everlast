@@ -392,6 +392,13 @@ def check_moved_paths(tmp, env):
     check("MISSING: `scripts/kit.py` is not on disk at that place; git has `skills/x/scripts/kit.py`" in out, "recheck names the file a short path means", out)
     check("MISSING: `out/new.json` is not here, and git ignores it" in out, "recheck says that git ignores a path", out)
     check("MISSING: `vendor/sub/README.md` is in a submodule" in out, "recheck says that a path is in a submodule", out)
+    write_file(os.path.join(r, ".gitignore"), "out/\nai-docs/\n")
+    rc, out = run("lint", r, env=env)
+    check("references `src/dead.py`, which was deleted on 2" in out and "2 cited path(s) that git never had here" in out and "out/new.json" not in out,
+          "notes in a folder that git ignores: that git ignores every name there is no word on the paths they cite", out)
+    rc, out = run("recheck", entry, r, env=env)
+    check("MISSING: `src/dead.py` was deleted on 2" in out and "MISSING: `theirs/a.py` is not here, and git never had it" in out, "recheck of a note in an ignored folder", out)
+    write_file(os.path.join(r, ".gitignore"), "out/\n")
     try:
         os.symlink(os.path.join(r, "skills"), os.path.join(r, "linked"), target_is_directory=True)
     except OSError:
