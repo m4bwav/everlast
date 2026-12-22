@@ -56,7 +56,7 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
-### R-20261222-5 · 2026-12-22 · Practice: most names that match nothing never did, so ask git before calling a reference stale
+### R-20261222-6 · 2026-12-22 · Practice: most names that match nothing never did, so ask git before calling a reference stale
 - Track: practice
 - harvestwright: 2608.03734 https://arxiv.org/abs/2608.03734 tier - 2026-12-22
 - Summary: ReCite (ASE '26) looks for function names in Linux kernel comments that match no definition. Of 83,241 mentions 8,258 matched nothing, and 86.9% of those had matched nothing when they were written either. It therefore asks git which names once existed and lets a model write a repair for those only (50 of 75 submitted patches accepted). The dead-path lint here had the same noise. On 78 repositories it printed 276 findings where git could be asked, for 242 different paths. Git once had 23 of them and never had 173 (45 read, no mistake among them); 39 are there, one or more folders deeper, and 7 are paths that git ignores. The lint had not read the instruction files for paths. Asking git there found 37 lines in 28 repositories, all still naming `ai-docs/log.md`, which the 0.8.0 log split moved. The old file came back in none of them, so the cost so far is a wrong pointer. In R-20261222-2 a moved path never reached a patch either. Outside check, on the lessons in `docs/solutions/` of EveryInc/compound-engineering-plugin at 12 moments in its past: the old rule gives 184 lines, the new one 13 and a summary line each time. The 13 name 11 different paths; the authors later corrected 9 of them, and the other 2 stand in a sentence about the past.

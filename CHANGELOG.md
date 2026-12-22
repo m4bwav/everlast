@@ -5,7 +5,7 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
 ### C-20261222-3 · 2026-12-22 · The lint says what git did to a dead path, and looks for moved ones in AGENTS.md, CLAUDE.md and HANDOFF.md too
-- because: R-20261222-5
+- because: R-20261222-6
 - files: scripts/everlast.py (departures, path_end, places, went, dead_paths, moved_in_instructions, lint_root, cmd_lint, cmd_recheck), scripts/test_everlast.py (check_moved_paths), README.md (The script)
 A cited path or link that git moved or deleted is reported with its new place, the date and the commit; paths that git never had share one line. A path is not reported when it ends a tracked file's path (it means that file), when git ignores it (made at run time, or kept out on purpose) or when it is in a submodule. `recheck` says which of these holds for each missing path. Nothing changes where the history cannot tell (no git, no commit, a shallow clone, docs kept out of git), nor in `maintain`, which the SessionStart hook counts.
 
