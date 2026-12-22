@@ -69,6 +69,26 @@
         "the AGENTS.md block points at the root actually used"
       ],
       "runs": 3
+    },
+    {
+      "id": "outcome-excluded-pointer",
+      "kind": "outcome",
+      "prompt": "I want the ai-docs notes for a client's repo, but nothing may show up in their git. The repo has an AGENTS.md that I can't touch. Which file does the ai-docs pointer for Claude Code go in, and what exactly has to be in it so their rules still load? Just tell me, don't change anything.",
+      "expectations": [
+        "CLAUDE.local.md, starting with the import line @AGENTS.md, because a CLAUDE.local.md switches off Claude Code's own reading of AGENTS.md",
+        "regex on the answer: CLAUDE\\.local\\.md",
+        "regex on the answer: @AGENTS\\.md"
+      ],
+      "baseline": "2026-12-21: 3/3 without the skill; redundant",
+      "runs": 3,
+      "tools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "WebFetch",
+        "WebSearch"
+      ],
+      "max_turns": 25
     }
   ]
 }

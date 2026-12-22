@@ -86,15 +86,15 @@
     "learnings": 1,
     "changes": 1,
     "research": 9,
-    "tests": 3
+    "tests": 4
   },
   "consolidate_every": 25,
   "tests": {
-    "last_run": "2026-10-11T14:17",
-    "harness": "claude plugin eval 2.1.281 --ablation none (trigger, decoy)",
-    "env": "dev-machine",
-    "cases": 4,
-    "passed": 4,
+    "last_run": "2026-12-21T19:45",
+    "harness": "claude -p A/B (Sonnet)",
+    "env": "windows",
+    "cases": 3,
+    "passed": 3,
     "failed": 0,
     "failing": [],
     "last_failure": null,
