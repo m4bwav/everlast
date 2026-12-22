@@ -4,12 +4,17 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-2 · 2026-12-21 · Plugin 0.8.7
+- because: C-20261217-3 (HANDOFF.md size cap) and everlast-setup's C-20261221-1 were merged but not released
+- files: .claude-plugin/plugin.json
+Carries both, and the 2026-12-18 and 2026-12-21 research refreshes.
+
 ### C-20261221-1 · 2026-12-21 · Changelog header repaired
 - because: the 0.8.4 entry had been inserted inside the Entry shape line
 - files: CHANGELOG.md (Entry shape line restored; C-20261205-1 moved between C-20261217-1 and C-20261204-2), RESEARCH.md (the second R-20261204-2 renumbered R-20261204-5)
 No entry's content changed.
 
-### C-20261217-3 · 2026-12-17 · HANDOFF.md size cap in lint and the session-start hook (unreleased)
+### C-20261217-3 · 2026-12-17 · HANDOFF.md size cap in lint and the session-start hook
 - because: tokenwright R-20261217-5 (`tw.py startdocs` over 154 project HANDOFFs: 36 over ~8000 tokens, 9 over the 25000-token Read limit, ~0.89M tokens per full load); the 50-line budget misses files of few but very long lines
 - files: scripts/everlast.py (`lint_root`, SessionStart hook), scripts/test_everlast.py (`check_handoff_size_cap`)
 `lint` now reports a budget finding when HANDOFF.md is over 32000 characters (~8000 tokens), and the SessionStart hook cuts its printed HANDOFF at the same size with a note to read the rest by range and trim it.
