@@ -1739,10 +1739,14 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
 
 
 def instruction_files(repo):
-    """{folder ('' = root): the one instruction file Codex reads there}. AGENTS.override.md hides AGENTS.md beside it."""
-    rc, out, _ = run(["git", "-c", "core.quotepath=off", "ls-files", "-co", "--exclude-standard", "--",
-                      ":(glob)**/AGENTS.md", ":(glob)**/AGENTS.override.md"], cwd=repo)
-    names = out.splitlines() if rc == 0 else ["AGENTS.md", "AGENTS.override.md"]
+    """{folder ('' = root): the one instruction file Codex reads there}. AGENTS.override.md hides AGENTS.md beside it.
+    Codex reads git-ignored ones too, so they count, except inside a folder that is ignored as a whole (node_modules):
+    `--directory` makes git name such a folder without walking it."""
+    names = {"AGENTS.md", "AGENTS.override.md"}
+    git = ["git", "-c", "core.quotepath=off", "ls-files", "--exclude-standard"]
+    for which in (["-co"], ["-oi", "--directory"]):
+        _, out, _ = run(git + which + ["--", ":(glob)**/AGENTS.md", ":(glob)**/AGENTS.override.md"], cwd=repo)
+        names.update(x for x in out.splitlines() if not x.endswith("/"))
     found = {}
     for rel in sorted(names, reverse=True):  # AGENTS.override.md sorts after AGENTS.md
         if os.path.isfile(os.path.join(repo, rel)):
@@ -1753,18 +1757,20 @@ def instruction_files(repo):
 def instruction_chain_findings(repo, cap=CODEX_DOC_CAP):
     """Codex joins these files from the repository root down to the working folder and stops at `cap` bytes in total,
     so the file that crosses it is cut and every nearer one is not read: the most specific rules go first."""
-    found, out, unread = instruction_files(repo), {}, []
+    found, out, unread, texts = instruction_files(repo), {}, [], {}
+    for rel in found.values():
+        try:
+            with open(os.path.join(repo, rel), "rb") as f:
+                texts[rel] = f.read()
+        except OSError:
+            pass
     for folder in sorted(found, key=lambda d: (d.count("/") + bool(d), d)):
         left = cap
         parts = folder.split("/") if folder else []
         for rel in (found.get("/".join(parts[:i])) for i in range(len(parts) + 1)):
-            if not rel:
+            if rel not in texts:
                 continue
-            try:
-                with open(os.path.join(repo, rel), "rb") as f:
-                    data = f.read()
-            except OSError:
-                continue
+            data = texts[rel]
             if data and not left and rel not in unread:
                 unread.append(rel)
             elif len(data) > left > 0:

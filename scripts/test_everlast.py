@@ -289,6 +289,16 @@ def check_instruction_chain(tmp, env):
     write_file(os.path.join(r, "AGENTS.md"), "x" * 32769)
     rc, out = run("lint", r, env=env)
     check("\n  - AGENTS.md: Codex reads only the first 32768 of its 32769 bytes" in out, "one byte over is reported", out)
+    write_file(os.path.join(r, ".gitignore"), "AGENTS.md\nAGENTS.override.md\nnode_modules/\n")
+    write_file(os.path.join(r, "node_modules", "dep", "AGENTS.md"), "x" * 40000)
+    rc, out = run("lint", r, env=env)
+    check("- AGENTS.md: Codex reads only" in out and "node_modules" not in out, "a git-ignored AGENTS.md counts, one in an ignored folder does not", out)
+    write_file(os.path.join(r, "AGENTS.override.md"), "short\n")
+    rc, out = run("lint", r, env=env)
+    check("Codex reads" not in out, "a git-ignored override replaces the big AGENTS.md beside it", out)
+    write_file(os.path.join(r, "AGENTS.override.md"), "x" * 32778)
+    rc, out = run("lint", r, env=env)
+    check("AGENTS.override.md: Codex reads only the first 32768 of its 32778 bytes" in out, "a big git-ignored override is reported", out)
 
 
 def check_lint_top_links(tmp, env):
