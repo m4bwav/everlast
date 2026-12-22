@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-3 · 2026-12-22 · Plugin 0.8.11: the help explains every command
+- because: `everlast.py --help` listed 12 of its 37 commands without a word on what they do, and the wiki takes its command list from that help
+- files: scripts/everlast.py, scripts/test_everlast.py (check_help_text), plugin.json, .claude-plugin/plugin.json
+A test fails when a command has no line in the help.
+
 ### C-20261222-2 · 2026-12-22 · Plugin 0.8.10: no dead git locks, and the vault sync clears one that is there
 - because: L-014
 - files: scripts/everlast.py (GIT_OPTIONAL_LOCKS, set_dead_lock_aside, cmd_vault_sync), scripts/test_everlast.py (check_dead_lock), skills/everlast-vault/SKILL.md (Sync), LEARNINGS.md, plugin.json, .claude-plugin/plugin.json

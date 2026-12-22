@@ -6,6 +6,7 @@ Needs git on PATH. Uses no network. Leaves nothing behind.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -204,6 +205,7 @@ def main():
         check_scan_key_shapes(tmp, env)
         check_scan_masks_secrets(tmp, env)
         check_dead_lock(tmp, env)
+        check_help_text(env)
         check_hidden(tmp, env)
         check_where(tmp, env)
         print("all checks passed")
@@ -371,6 +373,17 @@ def check_scan_key_shapes(tmp, env):
     hits = {h["file"] for h in json.loads(out[out.index("["):])}
     check(hits == set(samples) - clean, "scan catches new key shapes, prefixed key names (AWS_SECRET_ACCESS_KEY) and "
           "a password in prose, not npm config names, tokenizer settings or prose about passwords", out)
+
+
+def check_help_text(env):
+    """Someone who reads only the help, a person or an agent, must not have to guess what a command does."""
+    bare = []
+    for group in ((), ("project",), ("vault",)):
+        text = run(*group, "--help", env=dict(env, COLUMNS="100"))[1]
+        names = re.search(r"\{([\w,-]+)\}", text).group(1).split(",")
+        line = r"(?m)^ +%s\b(?:.*  +\S|[^\n]*\n {8,}\S)"
+        bare += [" ".join([*group, n]) for n in names if not re.search(line % re.escape(n), text)]
+    check(not bare, "the help explains every command", ", ".join(bare))
 
 
 def check_dead_lock(tmp, env):
