@@ -1622,6 +1622,7 @@ def rewrite_links(text, old_dir, new_dir, moves):
 PATH_RE = re.compile(r"`([A-Za-z0-9_./\\-]+\.[A-Za-z0-9]{1,6})`")
 
 
+CODEX_DOC_CAP = 32 * 1024  # bytes; default `project_doc_max_bytes`, openai/codex codex-rs/core/src/agents_md.rs (R-20261222-1)
 HANDOFF_CHAR_CAP = 32000  # ~8000 tokens; tokenwright startdocs warns at the same size (R-20261217-5)
 
 
@@ -1737,6 +1738,53 @@ def lint_root(root, repo, stale_days, problems, scan=True, on=None):
         warn("log", f"log.md in {root}: one shared log file causes merge conflicts; run `everlast.py migrate-log` on this repo (one file per event under log/)")
 
 
+def instruction_files(repo):
+    """{folder ('' = root): the one instruction file Codex reads there}. AGENTS.override.md hides AGENTS.md beside it.
+    Codex reads git-ignored ones too, so they count, except inside a folder that is ignored as a whole (node_modules):
+    `--directory` makes git name such a folder without walking it."""
+    names = {"AGENTS.md", "AGENTS.override.md"}
+    git = ["git", "-c", "core.quotepath=off", "ls-files", "--exclude-standard"]
+    for which in (["-co"], ["-oi", "--directory"]):
+        _, out, _ = run(git + which + ["--", ":(glob)**/AGENTS.md", ":(glob)**/AGENTS.override.md"], cwd=repo)
+        names.update(x for x in out.splitlines() if not x.endswith("/"))
+    found = {}
+    for rel in sorted(names, reverse=True):  # AGENTS.override.md sorts after AGENTS.md
+        if os.path.isfile(os.path.join(repo, rel)):
+            found.setdefault(os.path.dirname(rel), rel)
+    return found
+
+
+def instruction_chain_findings(repo, cap=CODEX_DOC_CAP):
+    """Codex joins these files from the repository root down to the working folder and stops at `cap` bytes in total,
+    so the file that crosses it is cut and every nearer one is not read: the most specific rules go first."""
+    found, out, unread, texts = instruction_files(repo), {}, [], {}
+    for rel in found.values():
+        try:
+            with open(os.path.join(repo, rel), "rb") as f:
+                texts[rel] = f.read()
+        except OSError:
+            pass
+    for folder in sorted(found, key=lambda d: (d.count("/") + bool(d), d)):
+        left = cap
+        parts = folder.split("/") if folder else []
+        for rel in (found.get("/".join(parts[:i])) for i in range(len(parts) + 1)):
+            if rel not in texts:
+                continue
+            data = texts[rel]
+            if data and not left and rel not in unread:
+                unread.append(rel)
+            elif len(data) > left > 0:
+                out[rel] = f"{rel}: Codex reads only the first {left} of its {len(data)} bytes"
+            if data[:left].strip():
+                left -= min(left, len(data))
+    lines = list(out.values())
+    if unread:
+        more = f" and {len(unread) - 5} more" if len(unread) > 5 else ""
+        lines.append(f"Codex reads nothing of {', '.join(unread[:5])}{more}")
+    return [x + f" (instruction files from the repository root down share {cap} bytes, `project_doc_max_bytes`); "
+            "trim the files nearest the root first" for x in lines]
+
+
 def cmd_lint(a):
     repo = os.path.abspath(a.repo)
     problems = []
@@ -1749,6 +1797,7 @@ def cmd_lint(a):
             n = len(read(p).splitlines())
             if n > cap:
                 problems.append(("budget", f"{name}: {n} lines; always-on text costs every session (soft cap {cap}); move detail into entries"))
+    problems += [("budget", x) for x in instruction_chain_findings(repo)]
     slug, p = find_project(a.repo)
     lint_root(root, repo, a.stale_days, problems, scan=not (a.private or a.user) and (p or {}).get("mode") != "excluded")
     if a.all and not (a.private or a.user):
