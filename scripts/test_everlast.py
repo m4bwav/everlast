@@ -777,6 +777,10 @@ def check_040(tmp, env):
     st = b["staleness"]["search"]
     check(st["flagged_share"] == 1.0 and st["current_first_share"] >= 5 / 6,
           f"benchmark: search flags every out-of-date hit and puts the current entry first ({st['current_first']}/{st['stale_probes']})", json.dumps(st))
+    check(st["current_at_5"] == st["stale_probes"] and st["contaminated_without_flag"] == 0,
+          f"benchmark: search has the current entry in every top 5 ({st['current_at_5']}/{st['stale_probes']}) and never an unflagged out-of-date one beside it", json.dumps(st))
+    versions = [json.load(open(os.path.join(os.path.dirname(HERE), *rel), encoding="utf-8"))["version"] for rel in ((".claude-plugin", "plugin.json"), ("plugin.json",))]
+    check(versions[0] == versions[1], f"both plugin manifests carry one version ({versions[0]}, {versions[1]})")
 
 
 BENCH_FLOOR_R3 = 0.90   # first run 2026-09-23: 0.93 (38 of 41); one query of slack (T-20260923-1)

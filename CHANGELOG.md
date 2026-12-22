@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261221-3 · 2026-12-21 · Plugin 0.8.8: the benchmark reports contamination@5; the root manifest's version is current again
+- because: R-20261221-2, T-20261221-1; the root `plugin.json`, which Copilot and other Agent Plugins hosts read, had stayed at 0.6.5 since 2026-10-17
+- files: scripts/bench_everlast.py (staleness), scripts/test_everlast.py, bench/README.md, README.md (Benchmark), RESEARCH.md (R-20261221-2 corrected), plugin.json, .claude-plugin/plugin.json, AGENTS.md (Rules)
+The benchmark prints current@5, contamination@5 and the contaminated probes with no flag; the self-test holds the last at 0. No search behaviour changed. The self-test now fails when the two manifests differ, and AGENTS.md names both.
+
 ### C-20261221-2 · 2026-12-21 · Plugin 0.8.7
 - because: C-20261217-3 (HANDOFF.md size cap) and everlast-setup's C-20261221-1 were merged but not released
 - files: .claude-plugin/plugin.json

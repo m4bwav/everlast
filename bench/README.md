@@ -9,6 +9,7 @@
 - Both use the same tokenizer and stemmer, so the difference is what each can see and how it ranks.
 - Recall@1, Recall@3 and MRR (the first gold entry within the top 10), overall and by query type.
 - Staleness: the share of out-of-date entries (superseded, due for a recheck, or holding a per-fact stamp older than the window) in each method's top 3 that carry a flag; and the share of stale probes where the current entry ranks above the out-of-date one.
+- current@5 and contamination@5 on the stale probes, after StaleBench (arXiv 2611.19752): how many top fives hold the current entry, how many hold it together with the out-of-date one, and how many of those show the out-of-date one without a flag. Contamination is never read alone, because a method that loses the answer improves it. Everlast keeps superseded entries on purpose, so 6 of 6 is expected; the number to hold at 0 is the unflagged one. In the paper a reader given both versions without dates answered 33 percent right, and 98 percent with the year shown beside each.
 
 ## How the fixture was built
 
