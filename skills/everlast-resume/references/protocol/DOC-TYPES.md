@@ -27,7 +27,7 @@ Provenance matters: artifact-anchored facts (tied to a file, commit, or command 
 
 | Layer | File | Loaded | Holds | Budget |
 |---|---|---|---|---|
-| 0 | `AGENTS.md` (+ `CLAUDE.md` pointer, `.github/copilot-instructions.md` pointer) | every session | rules with reasons; the eight-line everlast block | lint warns at 400 lines |
+| 0 | `AGENTS.md` (+ `CLAUDE.md` pointer, `.github/copilot-instructions.md` pointer) | every session | rules with reasons; the eight-line everlast block | lint warns at 400 lines, and when Codex would cut or skip a file (32 KiB for all of them from the root down) |
 | 0 | `CODEMAP.md` | when locating a system | systems, ownership, events, paths | 150 to 250 lines |
 | 1 | `INDEX.md` | at task start | one line per entry: date, title, status (or `recheck due`), tags, and the `summary` clause (when to read it) | 120 lines; split by folder past that |
 | 1 | `HANDOFF.md` | at session start (hook or resume) | current state, in progress, decisions, dead ends, next single action | 50 lines |

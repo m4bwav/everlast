@@ -199,6 +199,7 @@ def main():
         check_migrate_log(tmp, env)
         check_lint_top_links(tmp, env)
         check_handoff_size_cap(tmp, env)
+        check_instruction_chain(tmp, env)
         check_050(tmp, env)
         check_scan_key_shapes(tmp, env)
         check_hidden(tmp, env)
@@ -261,6 +262,33 @@ def check_handoff_size_cap(tmp, env):
         f.write("# Handoff\n\n## Next single action\n" + ("word " * 2000 + "\n") * 4)
     rc, out = run("lint", r, env=env)
     check("HANDOFF.md: ~10" in out and "tokens, budget ~8000" in out, "lint flags a HANDOFF.md over the character budget", out)
+
+
+def check_instruction_chain(tmp, env):
+    """lint reports the AGENTS.md that Codex cuts or never reads once the files above it use up the shared byte cap."""
+    r = os.path.join(tmp, "chain")
+    run("init", r, env=env)
+    subprocess.run(["git", "init", "-q", r], check=True)
+
+    def put(rel, size):
+        write_file(os.path.join(r, *rel.split("/")), ("x" * 99 + "\n") * (size // 100))
+    put("AGENTS.md", 20000); put("api/AGENTS.md", 12000); put("web/AGENTS.md", 20000); put("web/ui/AGENTS.md", 500)
+    rc, out = run("lint", r, env=env)
+    check("AGENTS.md: 200 lines" not in out and "soft cap 400" not in out, "the chain is inside the line cap", out)
+    check("web/AGENTS.md: Codex reads only the first 12768 of its 20000 bytes" in out, "lint reports the file that crosses the cap", out)
+    check("Codex reads nothing of web/ui/AGENTS.md (" in out, "lint reports the nearest file as unread", out)
+    check(out.count("Codex reads") == 2, "a sibling chain under the cap is quiet, and each file is named once", out)
+    put("web/AGENTS.override.md", 1000)
+    rc, out = run("lint", r, env=env)
+    check("Codex reads" not in out, "AGENTS.override.md replaces the AGENTS.md beside it", out)
+    for rel in ("web/AGENTS.override.md", "web/AGENTS.md", "web/ui/AGENTS.md", "api/AGENTS.md"):
+        os.remove(os.path.join(r, *rel.split("/")))
+    write_file(os.path.join(r, "AGENTS.md"), "x" * 32768)
+    rc, out = run("lint", r, env=env)
+    check("Codex reads" not in out, "a root file of exactly the cap is read whole", out)
+    write_file(os.path.join(r, "AGENTS.md"), "x" * 32769)
+    rc, out = run("lint", r, env=env)
+    check("\n  - AGENTS.md: Codex reads only the first 32768 of its 32769 bytes" in out, "one byte over is reported", out)
 
 
 def check_lint_top_links(tmp, env):
