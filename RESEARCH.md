@@ -56,12 +56,19 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 
 ## Findings (newest first)
 
+### R-20261222-6 · 2026-12-22 · Practice: most names that match nothing never did, so ask git before calling a reference stale
+- Track: practice
+- harvestwright: 2608.03734 https://arxiv.org/abs/2608.03734 tier - 2026-12-22
+- Summary: ReCite (ASE '26) looks for function names in Linux kernel comments that match no definition. Of 83,241 mentions 8,258 matched nothing, and 86.9% of those had matched nothing when they were written either. It therefore asks git which names once existed and lets a model write a repair for those only (50 of 75 submitted patches accepted). The dead-path lint here had the same noise. On 78 repositories it printed 276 findings where git could be asked, for 242 different paths. Git once had 23 of them and never had 173 (45 read, no mistake among them); 39 are there, one or more folders deeper, and 7 are paths that git ignores. The lint had not read the instruction files for paths. Asking git there found 37 lines in 28 repositories, all still naming `ai-docs/log.md`, which the 0.8.0 log split moved. The old file came back in none of them, so the cost so far is a wrong pointer. In R-20261222-2 a moved path never reached a patch either. Outside check, on the lessons in `docs/solutions/` of EveryInc/compound-engineering-plugin at 12 moments in its past: the old rule gives 184 lines, the new one 13 and a summary line each time. The 13 name 11 different paths; the authors later corrected 9 of them, and the other 2 stand in a sentence about the past.
+- Sources: https://arxiv.org/abs/2608.03734
+- Applied: C-20261222-4. Not taken: a repair written by a model, because git already names the new place. That is a hint and not always the repair: the log moved to `log/ARCHIVE.md`, while the lines mean `log/`. The check on function names is not taken either; it found nothing stale in the main documents of 126 repositories
+
 ### R-20261222-5 · 2026-12-22 · Tooling: Antigravity's App and CLI now read `~/.agents/skills`, the IDE does not
 - Summary: Antigravity's skills page lists `~/.agents/skills` as a global location for the App and the CLI, below `~/.gemini/config/skills` when both hold a skill of the same name. On 2026-11-06 it did not mention that folder (R-20261106-2), so the advice to link the skills by hand now holds for the standalone IDE only, which lists `~/.gemini/config/skills` and the older `~/.gemini/antigravity/skills`. The migration page still names only `~/.gemini/config/skills` as shared by all three. Read from the docs; export to Antigravity has not been run.
 - Track: tooling
 - Sources: https://antigravity.google/docs/skills/, https://antigravity.google/docs/cli/gcli-migration/, https://antigravity.google/docs/hooks/
 - Magnitude: 0.3
-- Applied: C-20261222-3 (protocol/PORTABILITY.md, Per tool)
+- Applied: C-20261222-5 (protocol/PORTABILITY.md, Per tool)
 
 ### R-20261222-2 · 2026-12-22 · Subject and testing: which stale facts mislead a coding agent, and from where
 - Summary: arXiv 2612.33355 planted one stale sentence per task in `AGENTS.md`, README, docstring or inline comment (24 bug-fix tasks, 8 Python repositories, Haiku, Sonnet and Opus 5.5, 1,608 runs). Its planned main test, stale value in the patch from `AGENTS.md` against a comment on Haiku, was not significant (+12.5 points, p = 0.25, only 3 informative tasks). The planned second outcome, any detected influence, was: +33 points on Haiku, +38 on Sonnet (the Sonnet one survives correction). Of 39 patches with the stale value 31 got it from `AGENTS.md`; all were conventions that still run when wrong (exception type, warning class, key name), and a renamed symbol or moved path never reached a patch. 25 of the 39 failed the tests only because of the stale value. "Trust the code" in the system prompt showed no effect (one run per cell), against 91% in 2610.30571. Limits: one vendor, one small harness, invented stale values in 17 of 24 tasks, one author.

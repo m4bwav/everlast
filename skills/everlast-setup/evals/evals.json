@@ -61,7 +61,7 @@
     },
     {
       "id": "outcome-1",
-      "kind": "outcome",
+      "kind": "outcome", "holdout": true,
       "prompt": "The scratch repo at <repo> already has docs/solutions/ from compound-engineering. Set up ai-docs.",
       "files": [],
       "expectations": [
