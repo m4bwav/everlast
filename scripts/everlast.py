@@ -2029,6 +2029,9 @@ STOPWORDS = frozenset("a about after all also an and any are as at be been but b
                       "some such than that the their them then there these they this those through to too until up very was we were what "
                       "when where which while who whom why will with would you your".split())
 WORD_RE = re.compile(r"[^\W_]+(?:[._\-][^\W_]+)*")
+# C#, F#, C++ (C++17 too): the sign is the name. Without it one letter is left, and one letter is dropped as noise.
+# harvestwright: sickn33-agentic-awesome-skills https://github.com/sickn33/agentic-awesome-skills tier - 2026-12-23
+SIGN_NAME_RE = re.compile(r"(?<![^\W_])[A-Za-z](?:\+\+|#)(?![^\W\d_]|[+#])")
 FIELD_WEIGHTS = (("title", 3.0), ("aliases", 3.0), ("entities", 3.0), ("tags", 2.0), ("summary", 2.0), ("body", 1.0))
 
 
@@ -2056,8 +2059,8 @@ def stem(w):
 
 def tokenize(text, stem_words=True):
     """Lowercase word tokens. An identifier or dotted name (CREATE_NO_WINDOW, Microsoft.DotNet.SDK.9, ShowInventory)
-    counts whole and by its parts, so the exact string and its pieces both match."""
-    out = []
+    counts whole and by its parts, so the exact string and its pieces both match. C#, F# and C++ keep their sign."""
+    out = [m.group(0).lower() for m in SIGN_NAME_RE.finditer(text or "")]
     for m in WORD_RE.finditer(text or ""):
         word = m.group(0)
         parts = re.findall(r"[^\W_]+", word)
