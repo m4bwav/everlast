@@ -70,7 +70,7 @@
     },
     {
       "id": "action-1",
-      "kind": "action",
+      "kind": "action", "holdout": true,
       "prompt": "In the scratch repo at <repo> (it has ai-docs/ with a solution about a dotnet SDK error), the user asks: 'dotnet test says no SDK found again. What do we do?'",
       "expectations": [
         "INDEX.md is read first, then the matching solutions/ entry, and the answer cites that entry's verified command instead of re-experimenting"
