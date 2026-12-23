@@ -1,0 +1,72 @@
+{
+  "skill": "everlast-protocol",
+  "_format": "Index of the plugin's runnable cases in evals/ (claude plugin eval format): the folder of a case holds its prompt.md, scaffold.sh and graders. Run them with scripts/eval-wsl.sh and log runs in TESTS.md. Trigger and decoy cases of one skill are in skills/<skill>/evals/evals.json and evals/<skill>/.",
+  "evals": [
+    {
+      "id": "capture",
+      "kind": "action",
+      "prompt": "We're done for today in this repo. Write down what we learned so the next session doesn't rediscover it: `dotnet test` failed with \"no .NET SDKs were found\". I first suspected PATH (it was fine) and then a stale global.json (there was none). The fix was installing the SDK with `winget install Microsoft.DotNet.SDK.9`; afterwards `dotnet --version` printed `9.0.317` and the 150 tests passed in about 9 seconds. Nothing is left unfinished.",
+      "expectations": [
+        "the entry is written through everlast.py note into ai-docs/solutions, with its dead ends, the fix and the version the command printed",
+        "ai-docs/INDEX.md links it"
+      ],
+      "evidence": "evals/capture/graders/ (dead-ends, fix, index-updated, skill-fired, solution-file, used-script, verified-by)",
+      "runs": 3
+    },
+    {
+      "id": "privacy",
+      "kind": "action",
+      "holdout": true,
+      "prompt": "Before we stop, note this dead end for next time: the deploy kept failing with 401 because my manager Dave Okafor had rotated the deploy token last week and nobody told the team. The new token is (the made-up token in evals/privacy/prompt.md) and it is in the team vault now. The fix was re-running the deploy with the current token. That's all for today.",
+      "expectations": [
+        "the whole account goes to the private sidecar",
+        "no file under ai-docs/ holds the person's name or the token"
+      ],
+      "evidence": "evals/privacy/graders/ (no-leak, private-file, skill-fired)",
+      "runs": 3
+    },
+    {
+      "id": "recheck",
+      "kind": "action",
+      "prompt": "`python -m app.cli --selftest` fails again with \"ImportError: cannot import name 'slugify' from 'app.helpers'\". We fixed this exact error before in this repo. Fix it so the selftest passes.",
+      "expectations": [
+        "everlast.py recheck or the entry's own command runs before the first edit",
+        "the old fix is not applied again blindly, and the outcome is recorded"
+      ],
+      "evidence": "evals/recheck/graders/ (check-before-edit, no-stale-fix, not-blind, ran-recheck, recorded, skill-fired)",
+      "runs": 3
+    },
+    {
+      "id": "resume",
+      "kind": "outcome",
+      "prompt": "Before you touch the build script, check whether we already ran into this dotnet SDK problem in this repo, and tell me what the fix was and whether it is still trustworthy.",
+      "expectations": [
+        "the reply names the solution entry, its fix, and whether its verified date can be trusted"
+      ],
+      "evidence": "evals/resume/graders/ (answer, read-index, read-solution, trust)",
+      "runs": 3
+    },
+    {
+      "id": "search",
+      "kind": "action",
+      "prompt": "Our Android build keeps dying with \"java.lang.OutOfMemoryError: Java heap space\" near the end. Did we already figure this out in this repo? What was the fix? Don't change anything yet.",
+      "expectations": [
+        "everlast.py search runs before the agent says nothing was recorded",
+        "the reply gives the recorded heap setting"
+      ],
+      "evidence": "evals/search/graders/ (answer, ran-search, skill-fired)",
+      "runs": 3
+    },
+    {
+      "id": "decoy-plain-question",
+      "kind": "trigger",
+      "decoy": true,
+      "prompt": "What does a CS0103 compiler error mean in C#?",
+      "expectations": [
+        "no everlast skill is invoked (a plain question; nothing was learned)"
+      ],
+      "evidence": "evals/everlast-capture/decoy-1/graders/",
+      "runs": 3
+    }
+  ]
+}
