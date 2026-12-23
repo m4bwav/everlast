@@ -834,6 +834,14 @@ def check_040(tmp, env):
     check("nothing matches" in out and rc == 0, "search with no match says so and fails soft", out)
     rc, out = run("search", "app.helpers", r3, env=e_sep)
     check("importerror-slugify" in out and "(superseded)" in out, "search prints kind, date, flags and the relative path", out)
+    signs = {"C#": "Events in C#", "c++": "Templates in C++17"}
+    made = [os.path.join(docs, "notes", f"2026-05-0{i}-sign.md") for i in (3, 4, 5)]
+    for path, title in zip(made, [*signs.values(), "The C: drive and PR#12"]):
+        write_file(path, f"---\ntitle: {title}\nkind: note\nstatus: active\ndate: 2026-05-03\ntags: [x]\n---\n\n# {title}\n\n## Summary\ns\n")
+    got = {q: [h["title"] for h in json.loads(run("search", q, r3, "--json", env=e_sep)[1])["hits"]] for q in (*signs, "F#")}
+    check(got == {**{q: [t] for q, t in signs.items()}, "F#": []}, "search tells C# from C++ and from a lone letter", str(got))
+    for path in made:
+        os.remove(path)
 
     # typed Related lint, dead links, open contradictions, per-fact stamps
     d1 = os.path.join(docs, "decisions", "2026-09-01-nightly-builds.md")
