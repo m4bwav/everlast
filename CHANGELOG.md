@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-6 · 2026-12-22 · lint names the AGENTS.md that Codex cuts or never reads (0.8.9)
+- because: R-20261222-1
+- files: scripts/everlast.py (`instruction_files`, `instruction_chain_findings`, `cmd_lint`), scripts/test_everlast.py (`check_instruction_chain`), protocol/DOC-TYPES.md
+- All instruction files from the repository root down share 32 KiB in Codex, so a long root file pushes out the nested ones. The line cap on the root file did not show it.
+
 ### C-20261222-5 · 2026-12-22 · Plugin 0.8.13: export reaches Antigravity's App and CLI
 - because: R-20261222-5
 - files: protocol/PORTABILITY.md (Per tool), RESEARCH.md, plugin.json, .claude-plugin/plugin.json
