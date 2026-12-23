@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261222-5 · 2026-12-22 · Plugin 0.8.13: export reaches Antigravity's App and CLI
+- because: R-20261222-5
+- files: protocol/PORTABILITY.md (Per tool), RESEARCH.md, plugin.json, .claude-plugin/plugin.json
+The Antigravity row is split: the App and CLI read `~/.agents/skills`, which `everlast.py export ~` fills; the IDE still needs a link in `~/.gemini/config/skills`.
+
 ### C-20261222-4 · 2026-12-22 · Plugin 0.8.12: the lint says what git did to a dead path, and looks for moved ones in AGENTS.md, CLAUDE.md and HANDOFF.md too
 - because: R-20261222-6
 - files: scripts/everlast.py (departures, path_end, places, went, dead_paths, moved_in_instructions, lint_root, cmd_lint, cmd_recheck), scripts/test_everlast.py (check_moved_paths), README.md (The script), plugin.json, .claude-plugin/plugin.json

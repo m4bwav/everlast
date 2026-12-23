@@ -63,6 +63,13 @@ Best sources (primary first): code.claude.com/docs (changelog, memory, plugin-ev
 - Sources: https://arxiv.org/abs/2608.03734
 - Applied: C-20261222-4. Not taken: a repair written by a model, because git already names the new place. That is a hint and not always the repair: the log moved to `log/ARCHIVE.md`, while the lines mean `log/`. The check on function names is not taken either; it found nothing stale in the main documents of 126 repositories
 
+### R-20261222-5 · 2026-12-22 · Tooling: Antigravity's App and CLI now read `~/.agents/skills`, the IDE does not
+- Summary: Antigravity's skills page lists `~/.agents/skills` as a global location for the App and the CLI, below `~/.gemini/config/skills` when both hold a skill of the same name. On 2026-11-06 it did not mention that folder (R-20261106-2), so the advice to link the skills by hand now holds for the standalone IDE only, which lists `~/.gemini/config/skills` and the older `~/.gemini/antigravity/skills`. The migration page still names only `~/.gemini/config/skills` as shared by all three. Read from the docs; export to Antigravity has not been run.
+- Track: tooling
+- Sources: https://antigravity.google/docs/skills/, https://antigravity.google/docs/cli/gcli-migration/, https://antigravity.google/docs/hooks/
+- Magnitude: 0.3
+- Applied: C-20261222-5 (protocol/PORTABILITY.md, Per tool)
+
 ### R-20261222-2 · 2026-12-22 · Subject and testing: which stale facts mislead a coding agent, and from where
 - Summary: arXiv 2612.33355 planted one stale sentence per task in `AGENTS.md`, README, docstring or inline comment (24 bug-fix tasks, 8 Python repositories, Haiku, Sonnet and Opus 5.5, 1,608 runs). Its planned main test, stale value in the patch from `AGENTS.md` against a comment on Haiku, was not significant (+12.5 points, p = 0.25, only 3 informative tasks). The planned second outcome, any detected influence, was: +33 points on Haiku, +38 on Sonnet (the Sonnet one survives correction). Of 39 patches with the stale value 31 got it from `AGENTS.md`; all were conventions that still run when wrong (exception type, warning class, key name), and a renamed symbol or moved path never reached a patch. 25 of the 39 failed the tests only because of the stale value. "Trust the code" in the system prompt showed no effect (one run per cell), against 91% in 2610.30571. Limits: one vendor, one small harness, invented stale values in 17 of 24 tasks, one author.
 - Track: subject, testing
