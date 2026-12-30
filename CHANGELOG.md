@@ -9,6 +9,11 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 - files: scripts/everlast.py (load_state, save_state, load_json, registry, set_contribute, cmd_hook_install, cmd_hook_uninstall), scripts/test_everlast.py (check_damaged_state), plugin.json, .claude-plugin/plugin.json
 Only a missing file counts as empty. One that cannot be read stops the command with its path, and nothing is written; a byte order mark and UTF-16 are read. Files are replaced in one step, a link stays a link. With a registry that cannot be read, every command that needs it says so, the hooks included, instead of treating each project as new.
 
+### C-20261230-2 · 2026-12-30 · search finds C#, F# and C++ by name (0.8.14)
+- because: `search "C#"` answered "give a query", and next to a second word the `C#` was ignored: one letter is dropped as noise
+- files: scripts/everlast.py (search words), scripts/test_everlast.py
+- A letter followed by `#` or `++` is a word of its own, also in `C++17` and `C#/C++`. `PR#12`, `x+y` and `#42` are read as before.
+
 ### C-20261222-6 · 2026-12-22 · lint names the AGENTS.md that Codex cuts or never reads (0.8.9)
 - because: R-20261222-1
 - files: scripts/everlast.py (`instruction_files`, `instruction_chain_findings`, `cmd_lint`), scripts/test_everlast.py (`check_instruction_chain`), protocol/DOC-TYPES.md
