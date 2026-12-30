@@ -49,6 +49,8 @@ claude plugin install everlast-protocol@everlast --scope user
 claude plugin list
 ```
 
+Google Antigravity: `agy plugin install https://github.com/m4bwav/everlast`. That brings the skills; the hooks in `hooks/` are written for Claude Code and do not load there.
+
 Then in a project: "set up everlast for this repo" (two questions: commit the docs with the repo or keep them out of it; and, when committed, push them at session end, always open a pull request, or leave git to you). At the end of work: "write down what we learned". At the start: "pick up where we left off".
 
 `python` is `python3` on macOS and Linux (the hook probes for whichever runs). Other tools: `python scripts/everlast.py export ~` (skills into `~/.agents/skills`), then the AGENTS.md block. Cowork: `python scripts/everlast.py pack`, upload the `.plugin`. Details: [protocol/PORTABILITY.md](protocol/PORTABILITY.md).
