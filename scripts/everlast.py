@@ -347,10 +347,45 @@ def migrate_log(root):
 
 
 def load_json(path, default):
+    """For what is only read. A file that is changed and saved again goes through load_state()."""
     try:
-        return json.loads(read(path))
+        with open(path, encoding="utf-8-sig") as f:
+            return json.load(f)
     except Exception:
         return default
+
+
+def load_state(path, default):
+    """A JSON object that gets changed and saved again. Only a missing file is an empty one: `default` for a damaged file
+    would be written over what it still holds."""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+        data = json.loads(raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"))
+    except FileNotFoundError:
+        return default
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f"cannot read {path} ({e}); nothing was changed. Repair it, or take it back from a backup")
+    if not isinstance(data, dict) or not isinstance(data.get("projects", {}), dict) or not isinstance(data.get("hooks", {}), dict):
+        raise RuntimeError(f"{path} does not hold what it should; nothing was changed. Repair it, or take it back from a backup")
+    return data
+
+
+def save_state(path, data):
+    """The whole file or none of it: a crash half way leaves the old one. Follows a link and keeps the file's mode."""
+    path = os.path.realpath(path)
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        write(tmp, json.dumps(data, indent=2) + "\n")
+        if os.path.exists(path):
+            shutil.copymode(path, tmp)
+        os.replace(tmp, path)
+    except PermissionError as e:
+        raise RuntimeError(f"cannot write {path} ({e.strerror}); it is as it was")
+    finally:
+        if os.path.exists(tmp):
+            os.chmod(tmp, 0o600)  # Windows does not delete a read-only file
+            os.remove(tmp)
 
 
 # Windows: every git.exe (and the ssh / credential helper it spawns) would otherwise get its own console window
@@ -475,11 +510,11 @@ def contribute_setting():
 
 
 def set_contribute(value):
-    s = load_json(settings_file(), {})
+    s = load_state(settings_file(), {})
     s["contribute"] = value
     s["decided_at"] = today()
     s["asked_by_version"] = plugin_version()
-    write(settings_file(), json.dumps(s, indent=2) + "\n")
+    save_state(settings_file(), s)
 
 
 def plugin_version():
@@ -618,11 +653,14 @@ def registry_path():
 
 
 def registry():
-    return load_json(registry_path(), {"everlast": "1.0", "projects": {}})
+    """Raises when it cannot be read: an excluded project would look new, and its notes would start again in its repository."""
+    reg = load_state(registry_path(), {"everlast": "1.0"})
+    reg.setdefault("projects", {})
+    return reg
 
 
 def save_registry(reg):
-    write(registry_path(), json.dumps(reg, indent=2) + "\n")
+    save_state(registry_path(), reg)
 
 
 def repo_slug(repo):
@@ -3398,14 +3436,14 @@ def settings_path(a):
 def cmd_hook_install(a):
     sp = settings_path(a)
     script = os.path.abspath(__file__).replace("\\", "/")
-    data = load_json(sp, {})
+    data = load_state(sp, {})
     hooks = data.setdefault("hooks", {})
     for ev, blocks in hook_blocks(script).items():
         existing = hooks.setdefault(ev, [])
         if any("everlast.py" in h.get("command", "") for b in existing for h in b.get("hooks", [])):
             continue
         existing.extend(blocks)
-    write(sp, json.dumps(data, indent=2) + "\n")
+    save_state(sp, data)
     note(f"installed everlast SessionStart, Stop and SessionEnd hooks in {sp} (not needed when installed as a Claude Code plugin)")
 
 
@@ -3413,13 +3451,13 @@ def cmd_hook_uninstall(a):
     sp = settings_path(a)
     if not os.path.exists(sp):
         return note("no settings file")
-    data = load_json(sp, {})
+    data = load_state(sp, {})
     hooks = data.get("hooks", {})
     for ev in list(hooks):
         hooks[ev] = [b for b in hooks[ev] if not any("everlast.py" in h.get("command", "") or "aidocs.py" in h.get("command", "") for h in b.get("hooks", []))]
         if not hooks[ev]:
             del hooks[ev]
-    write(sp, json.dumps(data, indent=2) + "\n")
+    save_state(sp, data)
     note(f"removed everlast (and legacy aidocs) hooks from {sp}")
 
 

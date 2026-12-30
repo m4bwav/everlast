@@ -4,6 +4,11 @@ Every change to [README.md](README.md), [protocol/](protocol/PROTOCOL.md), `scri
 
 Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (IDs or "user request"), `files:` (file and section), and a sentence on what changed. Cite section headings, not line numbers.
 
+### C-20261230-1 · 2026-12-30 · Plugin 0.8.14: a damaged settings or registry file is never replaced
+- because: `load_json` took any failure for an empty file, and `hook install`, `hook uninstall`, `project register` and `contribute` saved the result. One stray comma or a byte order mark in Claude Code's `settings.json` cost every setting in it, with "installed" as the answer. Found with testwright `badfile`: each of the first three lost the content in 3 of 13 damaged copies, now in none
+- files: scripts/everlast.py (load_state, save_state, load_json, registry, set_contribute, cmd_hook_install, cmd_hook_uninstall), scripts/test_everlast.py (check_damaged_state), plugin.json, .claude-plugin/plugin.json
+Only a missing file counts as empty. One that cannot be read stops the command with its path, and nothing is written; a byte order mark and UTF-16 are read. Files are replaced in one step, a link stays a link. With a registry that cannot be read, every command that needs it says so, the hooks included, instead of treating each project as new.
+
 ### C-20261222-6 · 2026-12-22 · lint names the AGENTS.md that Codex cuts or never reads (0.8.9)
 - because: R-20261222-1
 - files: scripts/everlast.py (`instruction_files`, `instruction_chain_findings`, `cmd_lint`), scripts/test_everlast.py (`check_instruction_chain`), protocol/DOC-TYPES.md

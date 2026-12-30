@@ -206,6 +206,7 @@ def main():
         check_scan_key_shapes(tmp, env)
         check_scan_masks_secrets(tmp, env)
         check_dead_lock(tmp, env)
+        check_damaged_state(tmp, env)
         check_help_text(env)
         check_hidden(tmp, env)
         check_where(tmp, env)
@@ -491,6 +492,45 @@ def check_help_text(env):
         line = r"(?m)^ +%s\b(?:.*  +\S|[^\n]*\n {8,}\S)"
         bare += [" ".join([*group, n]) for n in names if not re.search(line % re.escape(n), text)]
     check(not bare, "the help explains every command", ", ".join(bare))
+
+
+def check_damaged_state(tmp, env):
+    """A stray comma or a byte order mark in Claude Code's settings.json counted as an empty file, and `hook install` saved that."""
+    d = os.path.join(tmp, "damaged")
+    vault, sp = os.path.join(d, "vault"), os.path.join(d, "settings.json")
+    e = dict(env, EVERLAST_VAULT=vault, APPDATA=os.path.join(d, "cfg"), XDG_CONFIG_HOME=os.path.join(d, "cfg"))
+    repos = [os.path.join(d, n) for n in ("one", "two")]
+    for r in repos:
+        os.makedirs(r)
+    run("vault", "init", "--owner", "Tester", env=e)
+    run("project", "register", repos[0], "--mode", "repo", env=e)
+    run("contribute", "no", env=e)
+    write_file(sp, json.dumps({"model": "mine", "permissions": {"allow": ["Read"]}}))
+    register = ("project", "register", repos[1], "--mode", "repo")
+    install = ("hook", "install", "--settings", sp)
+    cases = [(sp, install, "mine"), (sp, ("hook", "uninstall", "--settings", sp), "mine"), (os.path.join(vault, "registry.json"), register, "one"),
+             (os.path.join(d, "cfg", "everlast", "settings.json"), ("contribute", "yes"), "decided_at")]
+    for path, cmd, word in cases:
+        good = open(path, "rb").read()
+        for bad in (good[:-9], good.rstrip()[:-1] + b",}", b"", b"[1]", b"null", b"\0" * 40, b'{"hooks": 1, "projects": 1}'):
+            open(path, "wb").write(bad)
+            out = run(*cmd, env=e)[1]
+            check(open(path, "rb").read() == bad and "nothing was changed" in out and path in out, f"{' '.join(cmd[:2])} leaves a damaged file alone", f"{bad[:30]} {out}")
+        for other in (b"\xef\xbb\xbf" + good, good.decode().encode("utf-16")):
+            open(path, "wb").write(other)
+            run(*cmd, env=e)
+            check(word in open(path, encoding="utf-8").read(), f"{' '.join(cmd[:2])} keeps what the file held in another encoding")
+        open(path, "wb").write(good)
+    check(not [f for dp, _, fs in os.walk(d) for f in fs if f.endswith(".tmp")], "no temporary file is left")
+    os.remove(sp)
+    run(*install, env=e)
+    check("SessionStart" in open(sp, encoding="utf-8").read(), "hook install starts a missing settings file")
+    if os.name != "nt":
+        link = os.path.join(d, "link.json")
+        os.symlink(sp, link)
+        os.chmod(sp, 0o600)
+        run("hook", "uninstall", "--settings", link, env=e)
+        check(os.path.islink(link) and os.stat(sp).st_mode & 0o777 == 0o600 and "SessionStart" not in open(sp).read(), "a linked settings file stays a link and keeps its mode")
 
 
 def check_dead_lock(tmp, env):
