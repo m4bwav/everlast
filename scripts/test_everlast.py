@@ -206,6 +206,7 @@ def main():
         check_scan_key_shapes(tmp, env)
         check_scan_masks_secrets(tmp, env)
         check_dead_lock(tmp, env)
+        check_scan_reads(tmp, env)
         check_damaged_state(tmp, env)
         check_help_text(env)
         check_hidden(tmp, env)
@@ -492,6 +493,34 @@ def check_help_text(env):
         line = r"(?m)^ +%s\b(?:.*  +\S|[^\n]*\n {8,}\S)"
         bare += [" ".join([*group, n]) for n in names if not re.search(line % re.escape(n), text)]
     check(not bare, "the help explains every command", ", ".join(bare))
+
+
+def check_scan_reads(tmp, env):
+    """`scan` answered "clean" for a path that does not exist, and one file in another encoding ended it before the rest was read."""
+    d = os.path.join(tmp, "scan reads")
+    token = "gh" + "p_" + "a1B2c3D4e5" * 4
+    for name, raw in (("a-old.md", "caf\u00e9\n".encode("cp1252")), ("b-wide.md", f"x\ntoken: {token}\n".encode("utf-16")),
+                      ("c-bom.md", b"\xef\xbb\xbfplain\n"), ("d.md", f"caf\u00e9 {token}\n".encode("cp1252"))):
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, name), "wb").write(raw)
+    rc, out = run("scan", d, env=env)
+    check("b-wide.md:2: API token" in out and "d.md:1: API token" in out, "scan reads files in other encodings", out)
+    check("a-old.md" not in out and "c-bom.md" not in out, "a harmless file in another encoding is no hit", out)
+    for gone in (os.path.join(d, "none"), os.path.join(d, "none.md")):
+        for more in ((), ("--json",)):
+            rc, out = run("scan", gone, *more, env=env)
+            check(rc == 2 and "no such file or folder" in out and gone in out and "clean" not in out, "scan of a path that is not there is not clean", f"{rc} {out}")
+    repo = os.path.join(d, "repo", "ai-docs", "notes")
+    os.makedirs(repo)
+    open(os.path.join(repo, "2026-01-01-old.md"), "wb").write("---\ntitle: x\n---\ncaf\u00e9\n".encode("cp1252"))
+    rc, out = run("lint", os.path.join(d, "repo"), env=env)
+    check("2026-01-01-old.md is not UTF-8" in out and "clean" not in out, "lint names the file that is not UTF-8", out)
+    empty = os.path.join(d, "empty")
+    os.makedirs(empty)
+    open(os.path.join(empty, "a.txt"), "w").write(token)
+    rc, out = run("scan", empty, env=env)
+    check(rc == 0 and "nothing read" in out and "clean" not in out, "scan of a folder without .md files says so", f"{rc} {out}")
+    check("1 hit(s)" in run("scan", os.path.join(empty, "a.txt"), env=env)[1], "a file named by itself is read whatever its type")
 
 
 def check_damaged_state(tmp, env):
