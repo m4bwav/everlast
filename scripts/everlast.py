@@ -252,8 +252,11 @@ def slugify(title):
 
 
 def read(path):
-    with open(path, encoding="utf-8") as f:
-        return f.read()
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except UnicodeDecodeError as e:  # a guess would be written back over the file
+        raise ValueError(f"{path} is not UTF-8 (byte {e.start}), so this command stopped there: save it as UTF-8, then run it again") from None
 
 
 def write(path, text):
@@ -2031,22 +2034,40 @@ def cmd_lint(a):
         print("lint: clean")
 
 
+def read_any(path):
+    """The text of a file of any encoding, for a scan: one that is not UTF-8 may hold a token like any other."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", "replace")
+    return text.replace("\0", "")  # UTF-16 without its mark and UTF-32: without the zero bytes a token reads as one again
+
+
 def cmd_scan(a):
     target = os.path.abspath(a.path)
+    if not os.path.exists(target):  # a mistyped path is no clean result
+        print(f"scan: nothing read, no such file or folder: {target}", file=sys.stderr)
+        sys.exit(2)
     if os.path.isdir(os.path.join(target, "ai-docs")):
         target = os.path.join(target, "ai-docs")
     redact = redact_list()
     found = []
-    files = [target] if os.path.isfile(target) else [os.path.join(dp, f) for dp, _, fs in os.walk(target) for f in fs if f.endswith(".md")]
+    files = [target] if os.path.isfile(target) else [os.path.join(dp, f) for dp, _, fs in os.walk(target) for f in fs if f.lower().endswith(".md")]
     for f in files:
         rel = os.path.relpath(f, target if os.path.isdir(target) else os.path.dirname(target))
-        text = read(f)
+        try:
+            text = read_any(f)
+        except OSError as e:
+            found.append({"file": rel, "line": 0, "label": "not read", "match": e.strerror or "cannot be opened"})
+            continue
         for label, shown, ln in privacy_hits(text, redact):
             found.append({"file": rel, "line": ln, "label": label, "match": shown})
         for ln, what, ctx in hidden_summary(hidden_hits(text)):
             found.append({"file": rel, "line": ln, "label": f"hidden text: {what}", "match": ctx})
+    if not files:
+        print(f"scan: nothing read, no .md file in {target} (a file named by itself is read whatever its type)", file=sys.stderr if a.json else sys.stdout)
     if a.json:
         print(json.dumps(found, indent=2))
+    if a.json or not files:
         return
     if not found:
         print(f"scan: clean ({len(files)} file(s), {len(redact)} redact pattern(s))")
