@@ -7,7 +7,7 @@ Entry shape: `### C-YYYYMMDD-n · date · one-line summary`, then `because:` (ID
 ### C-20261231-1 · 2026-12-31 · Plugin 0.8.15: a scan that read nothing no longer says clean
 - because: `scan` is the check before notes reach a shared repository, and with a mistyped path it answered "clean (0 file(s))". A single file that was not UTF-8 ended it before the files behind it were read, with exit code 0, and a UTF-16 file (Windows PowerShell writes them) hid a token. The idea to ask every check for what it did not read: Curtis, *Cybersecurity and AI Auditing* (ch. 7)
 - files: scripts/everlast.py (cmd_scan, read_any, read), scripts/test_everlast.py (check_scan_reads), plugin.json, .claude-plugin/plugin.json
-A path that does not exist ends with exit code 2 and its name; a folder without Markdown files is said to be one. Files in any encoding are scanned. `lint`, `index` and `search` still stop at a file that is not UTF-8, now with its name.
+A path that does not exist ends with exit code 2 and its name; a folder without Markdown files is said to be one. Files in any encoding are scanned (UTF-16 without its mark and UTF-32 too), and `.MD` counts as Markdown. `lint`, `index` and `search` still stop at a file that is not UTF-8, now with its name.
 
 ### C-20261230-1 · 2026-12-30 · Plugin 0.8.14: a damaged settings or registry file is never replaced
 - because: `load_json` took any failure for an empty file, and `hook install`, `hook uninstall`, `project register` and `contribute` saved the result. One stray comma or a byte order mark in Claude Code's `settings.json` cost every setting in it, with "installed" as the answer. Found with testwright `badfile`: each of the first three lost the content in 3 of 13 damaged copies, now in none

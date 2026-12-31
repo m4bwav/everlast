@@ -500,11 +500,13 @@ def check_scan_reads(tmp, env):
     d = os.path.join(tmp, "scan reads")
     token = "gh" + "p_" + "a1B2c3D4e5" * 4
     for name, raw in (("a-old.md", "caf\u00e9\n".encode("cp1252")), ("b-wide.md", f"x\ntoken: {token}\n".encode("utf-16")),
-                      ("c-bom.md", b"\xef\xbb\xbfplain\n"), ("d.md", f"caf\u00e9 {token}\n".encode("cp1252"))):
+                      ("c-bom.md", b"\xef\xbb\xbfplain\n"), ("d.md", f"caf\u00e9 {token}\n".encode("cp1252")),
+                      ("e-nomark.md", f"x\ntoken: {token}\n".encode("utf-16-be")), ("F-UPPER.MD", f"token: {token}\n".encode("utf-32"))):
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, name), "wb").write(raw)
     rc, out = run("scan", d, env=env)
     check("b-wide.md:2: API token" in out and "d.md:1: API token" in out, "scan reads files in other encodings", out)
+    check("e-nomark.md:2: API token" in out and "F-UPPER.MD:1: API token" in out, "scan reads UTF-16 without a mark, UTF-32 and .MD", out)
     check("a-old.md" not in out and "c-bom.md" not in out, "a harmless file in another encoding is no hit", out)
     for gone in (os.path.join(d, "none"), os.path.join(d, "none.md")):
         for more in ((), ("--json",)):
@@ -520,6 +522,8 @@ def check_scan_reads(tmp, env):
     open(os.path.join(empty, "a.txt"), "w").write(token)
     rc, out = run("scan", empty, env=env)
     check(rc == 0 and "nothing read" in out and "clean" not in out, "scan of a folder without .md files says so", f"{rc} {out}")
+    rc, out = run("scan", empty, "--json", env=env)
+    check("nothing read" in out and "[]" in out, "scan --json of a folder without .md files says so too", out)
     check("1 hit(s)" in run("scan", os.path.join(empty, "a.txt"), env=env)[1], "a file named by itself is read whatever its type")
 
 
