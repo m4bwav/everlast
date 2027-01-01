@@ -4,7 +4,7 @@
 
 Nothing an AI session learned is lost when you change model, session, tool or vendor. Everlast keeps what agents learn in plain markdown you own, in two tiers, with a privacy split, installed as one plugin in every agent product you use.
 
-- Project tier: an `ai-docs/` doc set per project (solutions with dead ends and the verified command, decisions with reasons and rejected alternatives, living plans, a 50-line HANDOFF, a generated INDEX, an append-only log), committed with the repository, or, when the repository must not carry it, kept in the vault and junctioned into the project as an excluded folder.
+- Project tier: an `ai-docs/` doc set per project (solutions with dead ends and the verified command, decisions with reasons and rejected alternatives, living plans, a 50-line HANDOFF, a generated INDEX, a log with one file per event), committed with the repository, or, when the repository must not carry it, kept in the vault and junctioned into the project as an excluded folder.
 - User tier: a private vault repository holding your profile (how you want agents to work, each rule with its reason), your environments (machines, tools, paths, what works where), and lessons that span projects.
 - Privacy split: anything naming a person, an opinion about people, a credential, an internal name or a customer goes to a private sidecar in the vault, never to a shared repository. The script scans and refuses; a human can override with a recorded decision.
 - Check before use: every entry carries a `stale_after` date. The index, the session-start line and search flag what is due, and `recheck` and `verify` re-check a stored fix against the current code (cited files changed since it was verified, its proof re-run when that is safe) before an agent acts on it: GitHub Copilot Memory's idea, in plain files.
@@ -64,14 +64,16 @@ python scripts/everlast.py project register <repo> --mode repo|excluded [--sync 
 python scripts/everlast.py project status <repo> | list
 python scripts/everlast.py project sync <repo> [--dry-run] [--pr]    # mode repo: commit the doc root only, push when sure, pull request when not
 python scripts/everlast.py note <repo> --kind solution|decision|plan|note --title "..." --tags a,b [--aliases a,b] [--alias "exact error"] [--summary "when to read it"] [--entities a,b] [--evidence src]... [--stale-after YYYY-MM-DD|never] --body-file f [--private | --user]
-python scripts/everlast.py handoff <repo> --body-file f
+python scripts/everlast.py handoff <repo> --body-file f  |  log <repo> --op OP --title "..."  |  log-show <repo>   # replace HANDOFF.md; record one dated event; read the events
+python scripts/everlast.py where [<repo>]          # read-only: branch, uncommitted files, and whether HANDOFF.md names this branch
 python scripts/everlast.py search "<query>" [<repo>] [--private] [--user] [--all] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--entity NAME] [-n 5] [--json]   # BM25: title, aliases and entities x3, tags and summary x2, body x1; "" with a filter lists entries newest first
 python scripts/everlast.py entities [<repo>] [--show NAME] [--json]   # canonical entities with counts, or one entity's entries
 python scripts/everlast.py recheck <entry> [<repo>] [--private | --user]   # read-only: stale?, cited files changed, moved or deleted in git since verified, the Verified-by text
 python scripts/everlast.py verify <entry> [<repo>] [--failed "what broke"] [--note "..."]   # renew verified and stale_after, or record a failed recheck
 python scripts/everlast.py maintain [<repo>] [--private | --user] [--apply]   # upkeep report; --apply archives old done/abandoned/superseded entries and relinks
 python scripts/everlast.py lint <repo> [--all]      # budgets, headings, dead paths and links (with the commit that moved or deleted the file; AGENTS.md and the like included), stale, typed Related, stamps, duplicates, privacy, hidden text, exclusion
-python scripts/everlast.py scan <repo>              # privacy scan and hidden text only
+python scripts/everlast.py scan <repo|path>         # privacy scan and hidden text only; exit 2 when there is no such path
+python scripts/everlast.py preserve <old.md> <new.md>   # after a rewrite: which numbers, paths and dates are gone (exit 1)
 python scripts/everlast.py clean <file|folder> [--dry-run]   # drop hidden characters, break tags imitating agent markup (protocol/PRIVACY.md, Hidden text)
 python scripts/everlast.py export <target> | pack
 python scripts/everlast.py pull [--dry-run]         # update from the official repository; the SessionStart line says when this clone is behind
@@ -81,7 +83,7 @@ python scripts/test_everlast.py
 python scripts/bench_everlast.py [--json] [--misses]   # the benchmark in bench/
 ```
 
-Run it by absolute path; the shell's working directory is usually the project. Every command fails soft unless `--strict` precedes the subcommand, so hooks never break a session. `stale_after_days` in `everlast.config.json` sets the recheck window per kind (solution 90, decision 180, note 120, plan 30).
+Run it by absolute path; the shell's working directory is usually the project. Every command fails soft unless `--strict` precedes the subcommand, so hooks never break a session. A settings or registry file that is there but cannot be read stops the command and is never replaced. All 37 commands are sorted by job on the wiki page [Commands](https://github.com/m4bwav/everlast/wiki/Commands), and a [worked example](https://github.com/m4bwav/everlast/wiki/Worked-Example) shows them in order. `stale_after_days` in `everlast.config.json` sets the recheck window per kind (solution 90, decision 180, note 120, plan 30).
 
 ## Design notes
 
